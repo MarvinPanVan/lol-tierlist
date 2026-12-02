@@ -101,7 +101,9 @@ _nx = P.get('next', {})
 if _nx.get('patch') in NOTES:   # the "Changing next patch" card: one row per champion, and nothing from the preview left out
     _rows = [x for L in _nx.get('roles', {}).values() for x in L]
     assert not [x[0] for x in _rows if ',' in x[0]], 'patch.json next.roles: one champion per row, no "A, B, C" groups: ' + str([x[0] for x in _rows if ',' in x[0]])
-    _miss = [x['c'] for x in NOTES[_nx['patch']]['champs'] + NOTES[_nx['patch']].get('items', []) if x['c'] not in {r[0] for r in _rows}]
+    # adjustments (neither buff nor nerf, e.g. Ivern in 26.24) stay out: the list flags only know buff and nerf, and a
+    # wrong "nerf coming" tag would be worse than none; the preview page still lists them under Adjusted (2 Dec 2026)
+    _miss = [x['c'] for x in NOTES[_nx['patch']]['champs'] + NOTES[_nx['patch']].get('items', []) if x.get('kind') != 'adjust' and x['c'] not in {r[0] for r in _rows}]
     assert not _miss, 'patch.json next.roles is missing changes from the preview notes: ' + ', '.join(_miss)
 def data_for(role, page_kind):
     m = dict(META_SLIM, part=True)

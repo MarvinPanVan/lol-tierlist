@@ -21,7 +21,113 @@
  "next": {
   "patch": "26.24",
   "date": "9 Dec",
-  "roles": {}
+  "roles": {
+   "top": [
+    [
+     "Kennen",
+     "E attack speed and R damage up",
+     "buff"
+    ],
+    [
+     "Rumble",
+     "R AP ratio up",
+     "buff"
+    ],
+    [
+     "Vayne",
+     "Q damage up",
+     "buff"
+    ],
+    [
+     "Darius",
+     "Bleed scales less with bonus AD",
+     "nerf"
+    ],
+    [
+     "Iceborn Gauntlet",
+     "Ability haste 15 to 20",
+     "buff"
+    ]
+   ],
+   "jungle": [
+    [
+     "Nocturne",
+     "More AD, armor and MR per level",
+     "buff"
+    ],
+    [
+     "Briar",
+     "Q and E scale less with bonus AD",
+     "nerf"
+    ],
+    [
+     "Ekko",
+     "Less mana growth and health regen",
+     "nerf"
+    ],
+    [
+     "Shaco",
+     "W AP ratios and E damage down",
+     "nerf"
+    ],
+    [
+     "Wukong",
+     "Clone damage down, R cooldown up",
+     "nerf"
+    ]
+   ],
+   "mid": [
+    [
+     "Akshan",
+     "E and R carry on-hit effects",
+     "buff"
+    ],
+    [
+     "Ryze",
+     "Q and E AP ratios up",
+     "buff"
+    ],
+    [
+     "Ekko",
+     "Less mana growth and health regen",
+     "nerf"
+    ]
+   ],
+   "adc": [
+    [
+     "Vayne",
+     "Q damage up",
+     "buff"
+    ],
+    [
+     "Ziggs",
+     "W damage up, more mana from level 6",
+     "buff"
+    ],
+    [
+     "Kai'Sa",
+     "Q damage down, AP ratio most",
+     "nerf"
+    ],
+    [
+     "Xayah",
+     "AD growth 3.5 to 3",
+     "nerf"
+    ]
+   ],
+   "support": [
+    [
+     "Neeko",
+     "Attack speed, W on-hit and E root up",
+     "buff"
+    ],
+    [
+     "Leona",
+     "Base armor 43 to 38",
+     "nerf"
+    ]
+   ]
+  }
  },
  "game_version": "16.23",
  "updated": "27 Nov 2026",
@@ -1083,6 +1189,534 @@
     "Cafe Cuties Neeko",
     "Cafe Cuties Zoe"
    ]
+  },
+  "26.24": {
+   "status": "preview",
+   "live": "9 Dec 2026",
+   "url": "https://www.strafe.com/news/read/lol-patch-26-24-preview-akshan-buffs-ivern-build-changes-and-kai-sa-ap-nerfs/",
+   "src": "Riot Phroxzon's preview of 26.24 (2 Dec), numbers as listed on strafe.com and draftcoach.gg",
+   "champs": [
+    {
+     "c": "Akshan",
+     "kind": "buff",
+     "short": "E and R carry on-hit effects",
+     "lines": [
+      [
+       "E",
+       "Damage",
+       "8 - 40 (+25% AD) x (1 + 0.3 per 100% bonus attack speed)",
+       "12 - 48 (+25% AD) x (1 + 0.3 per 100% bonus attack speed)",
+       "base",
+       "+"
+      ],
+      [
+       "E",
+       "On-hit and on-attack effects",
+       "25% damage",
+       "30% damage",
+       "mech",
+       "+"
+      ],
+      [
+       "E",
+       "Runaan's Hurricane",
+       "ignored this damage reduction",
+       "no longer ignores it (bug fix)",
+       "mech",
+       "-"
+      ],
+      [
+       "R",
+       "On-hit and on-attack effects",
+       "none",
+       "bullets apply them at 30% damage (5 - 7 bullets)",
+       "mech",
+       "+"
+      ]
+     ],
+     "ab": {
+      "E": "Heroic Swing",
+      "R": "Comeuppance"
+     },
+     "why": "In attack speed builds he often stops swinging with E just to auto attack. Riot wants staying on E to pay off."
+    },
+    {
+     "c": "Kennen",
+     "kind": "buff",
+     "short": "E attack speed and R damage up",
+     "lines": [
+      [
+       "E",
+       "Attack speed duration",
+       "4 seconds",
+       "5 seconds",
+       "mech",
+       "+"
+      ],
+      [
+       "E",
+       "Bonus attack speed",
+       "50 - 90%",
+       "50 - 110%",
+       "base",
+       "+"
+      ],
+      [
+       "R",
+       "Damage per hit",
+       "40 / 80 / 120",
+       "50 / 85 / 120",
+       "base",
+       "+"
+      ],
+      [
+       "R",
+       "Max damage",
+       "300 / 600 / 900",
+       "375 / 637.5 / 900",
+       "base",
+       "+"
+      ]
+     ],
+     "ab": {
+      "E": "Lightning Rush",
+      "R": "Slicing Maelstrom"
+     }
+    },
+    {
+     "c": "Neeko",
+     "kind": "buff",
+     "short": "attack speed, W on-hit and E root up",
+     "lines": [
+      [
+       "Base",
+       "Attack speed ratio",
+       "0.67",
+       "0.7",
+       "stats",
+       "+"
+      ],
+      [
+       "W",
+       "On-hit damage",
+       "30 - 170 (+60% AP)",
+       "30 - 170 (+60% AP) (+30% bonus AD)",
+       "ratio",
+       "+"
+      ],
+      [
+       "E",
+       "Minimum root duration",
+       "0.7 - 1.5 seconds",
+       "0.9 - 1.7 seconds",
+       "base",
+       "+"
+      ]
+     ],
+     "ab": {
+      "W": "Shapesplitter",
+      "E": "Tangle-Barbs"
+     },
+     "why": "More reason to try attack speed and on-hit builds, and a longer root on E."
+    },
+    {
+     "c": "Nocturne",
+     "kind": "buff",
+     "short": "more AD, armor and MR per level",
+     "lines": [
+      [
+       "Base",
+       "AD growth",
+       "2.6",
+       "3",
+       "stats",
+       "+"
+      ],
+      [
+       "Base",
+       "Armor growth",
+       "4.2",
+       "4.6",
+       "stats",
+       "+"
+      ],
+      [
+       "Base",
+       "MR growth",
+       "1.55",
+       "2.05",
+       "stats",
+       "+"
+      ]
+     ]
+    },
+    {
+     "c": "Rumble",
+     "kind": "buff",
+     "short": "R AP ratio up",
+     "lines": [
+      [
+       "R",
+       "Damage per 0.25 seconds",
+       "(+10% AP)",
+       "(+12% AP)",
+       "ratio",
+       "+"
+      ],
+      [
+       "R",
+       "Max damage",
+       "600 - 1400 (+200% AP)",
+       "600 - 1400 (+240% AP)",
+       "ratio",
+       "+"
+      ]
+     ],
+     "ab": {
+      "R": "The Equalizer"
+     }
+    },
+    {
+     "c": "Ryze",
+     "kind": "buff",
+     "short": "Q and E AP ratios up",
+     "lines": [
+      [
+       "Q",
+       "AP ratio",
+       "55%",
+       "60%",
+       "ratio",
+       "+"
+      ],
+      [
+       "E",
+       "AP ratio",
+       "50%",
+       "60%",
+       "ratio",
+       "+"
+      ]
+     ],
+     "ab": {
+      "Q": "Overload",
+      "E": "Spell Flux"
+     }
+    },
+    {
+     "c": "Vayne",
+     "kind": "buff",
+     "short": "Q bonus damage up",
+     "lines": [
+      [
+       "Q",
+       "Bonus damage",
+       "(75 - 115% AD) (+50% AP)",
+       "(85 - 125% AD) (+50% AP)",
+       "ratio",
+       "+"
+      ]
+     ],
+     "ab": {
+      "Q": "Tumble"
+     }
+    },
+    {
+     "c": "Ziggs",
+     "kind": "buff",
+     "short": "W damage up, more mana from level 6",
+     "lines": [
+      [
+       "Base",
+       "Mana",
+       "480 + 23.5/level",
+       "420 + 40/level",
+       "stats",
+       "~"
+      ],
+      [
+       "W",
+       "Damage",
+       "70 - 210",
+       "70 - 250",
+       "base",
+       "+"
+      ]
+     ],
+     "ab": {
+      "W": "Satchel Charge"
+     }
+    },
+    {
+     "c": "Briar",
+     "kind": "nerf",
+     "short": "Q and E scale less with bonus AD",
+     "lines": [
+      [
+       "Q",
+       "Damage",
+       "60 - 160 (+80% bonus AD) (+60% AP)",
+       "60 - 160 (+60% bonus AD) (+60% AP)",
+       "ratio",
+       "-"
+      ],
+      [
+       "E",
+       "Wall damage",
+       "140 - 440 (+240% bonus AD) (+240% AP)",
+       "120 - 380 (+200% bonus AD) (+240% AP)",
+       "base",
+       "-"
+      ],
+      [
+       "E",
+       "Max damage",
+       "220 - 660 (+340% bonus AD) (+340% AP)",
+       "200 - 600 (+300% bonus AD) (+340% AP)",
+       "base",
+       "-"
+      ]
+     ],
+     "ab": {
+      "Q": "Head Rush",
+      "E": "Chilling Scream"
+     }
+    },
+    {
+     "c": "Darius",
+     "kind": "nerf",
+     "short": "bleed scales less with bonus AD",
+     "lines": [
+      [
+       "P",
+       "Bleed damage per stack",
+       "13 - 30 (+30% bonus AD)",
+       "13 - 30 (+25% bonus AD)",
+       "ratio",
+       "-"
+      ],
+      [
+       "P",
+       "Max bleed damage",
+       "65 - 150 (+150% bonus AD)",
+       "65 - 150 (+125% bonus AD)",
+       "ratio",
+       "-"
+      ]
+     ],
+     "ab": {
+      "P": "Hemorrhage"
+     }
+    },
+    {
+     "c": "Ekko",
+     "kind": "nerf",
+     "short": "less mana growth and health regen",
+     "lines": [
+      [
+       "Base",
+       "Mana growth",
+       "70/level",
+       "60/level",
+       "stats",
+       "-"
+      ],
+      [
+       "Base",
+       "Health regen per 5 seconds",
+       "9 + 0.9/level",
+       "8 + 0.9/level",
+       "stats",
+       "-"
+      ]
+     ]
+    },
+    {
+     "c": "Kai'Sa",
+     "kind": "nerf",
+     "short": "Q damage down, AP ratio most",
+     "lines": [
+      [
+       "Q",
+       "Damage per missile",
+       "40 - 100 (+55% bonus AD) (+20% AP)",
+       "35 - 95 (+55% bonus AD) (+15% AP)",
+       "base",
+       "-"
+      ],
+      [
+       "Q",
+       "Max single-target damage",
+       "90 - 225 (+123.75% bonus AD) (+45% AP)",
+       "78.75 - 213.75 (+123.75% bonus AD) (+33.75% AP)",
+       "base",
+       "-"
+      ],
+      [
+       "Q",
+       "Max single-target damage, evolved",
+       "150 - 375 (+206.25% bonus AD) (+75% AP)",
+       "131.25 - 356.25 (+206.25% bonus AD) (+56.25% AP)",
+       "base",
+       "-"
+      ]
+     ],
+     "ab": {
+      "Q": "Icathian Rain"
+     },
+     "why": "Aimed at her AP scaling: AP builds get clearly weaker, AD builds lose a little damage."
+    },
+    {
+     "c": "Leona",
+     "kind": "nerf",
+     "short": "base armor down",
+     "lines": [
+      [
+       "Base",
+       "Armor",
+       "43",
+       "38",
+       "stats",
+       "-"
+      ]
+     ]
+    },
+    {
+     "c": "Shaco",
+     "kind": "nerf",
+     "short": "W AP ratios and E bonus damage down",
+     "lines": [
+      [
+       "W",
+       "AP ratio, several targets",
+       "12%",
+       "10%",
+       "ratio",
+       "-"
+      ],
+      [
+       "W",
+       "AP ratio, single target",
+       "18%",
+       "15%",
+       "ratio",
+       "-"
+      ],
+      [
+       "E",
+       "Passive bonus damage",
+       "15 - 50 (+10% AP)",
+       "15 - 30 (+10% AP) (+10% bonus AD)",
+       "base",
+       "-"
+      ]
+     ],
+     "ab": {
+      "W": "Jack In The Box",
+      "E": "Two-Shiv Poison"
+     }
+    },
+    {
+     "c": "Wukong",
+     "kind": "nerf",
+     "short": "clone damage down, R cooldown up",
+     "lines": [
+      [
+       "W",
+       "Clone damage",
+       "40 - 60%",
+       "35 - 55%",
+       "base",
+       "-"
+      ],
+      [
+       "R",
+       "Cooldown",
+       "130 / 110 / 90",
+       "130 / 120 / 110",
+       "cd",
+       "-"
+      ]
+     ],
+     "ab": {
+      "W": "Warrior Trickster",
+      "R": "Cyclone"
+     }
+    },
+    {
+     "c": "Xayah",
+     "kind": "nerf",
+     "short": "AD growth down",
+     "lines": [
+      [
+       "Base",
+       "AD growth",
+       "3.5/level",
+       "3/level",
+       "stats",
+       "-"
+      ]
+     ]
+    },
+    {
+     "c": "Ivern",
+     "kind": "adjust",
+     "short": "more AP scaling, lower E shield base",
+     "lines": [
+      [
+       "Q",
+       "AP ratio",
+       "70%",
+       "80%",
+       "ratio",
+       "+"
+      ],
+      [
+       "W",
+       "Self on-hit damage",
+       "20 - 50 (+20% AP)",
+       "20 - 60 (+30% AP)",
+       "base",
+       "+"
+      ],
+      [
+       "E",
+       "Shield",
+       "75 - 235 (+50% AP)",
+       "75 - 215 (+60% AP)",
+       "base",
+       "~"
+      ]
+     ],
+     "ab": {
+      "Q": "Rootcaller",
+      "W": "Brushmaker",
+      "E": "Triggerseed"
+     },
+     "why": "Riot wants AP builds like Malignance or Nashor's Tooth to be an option without making him stronger overall. The support build should stay playable."
+    }
+   ],
+   "items": [
+    {
+     "c": "Iceborn Gauntlet",
+     "kind": "buff",
+     "short": "ability haste up",
+     "slot": "core",
+     "lines": [
+      [
+       "",
+       "Ability haste",
+       "15",
+       "20",
+       "base",
+       "+"
+      ]
+     ]
+    }
+   ],
+   "other": [],
+   "none": "",
+   "skins": []
   }
  }
 }
