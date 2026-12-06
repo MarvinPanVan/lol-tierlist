@@ -473,19 +473,28 @@ def f1(v):  # same rounding as the site (Math.round), so notes and numbers match
 LV = {'S+': 6, 'S': 5, 'S-': 4.5, 'A+': 4.3, 'A': 4, 'A-': 3.7, 'B+': 3.3, 'B': 3, 'B-': 2.7, 'C': 2, 'D': 1}
 RKN = {'e': 'Emerald+', 'd': 'Diamond+', 'm': 'Master+'}
 VN = {rk.upper(): RKN[rk] for rk in RKN} | {k: f'{rg.upper()} {RKN[rk]}' for rk in REGK for rg, k in REGK[rk].items()}
+ALLV = [k for rk in 'edm' for k in [rk.upper()] + list(REGK[rk].values())]
+def no_games(v):   # the views a champion has no games in, named short: "KR" when a region is missing at every rank (6 Dec 2026 review:
+    # Nilah's note said "every rank and region" with no KR numbers at all)
+    miss = [k for k in ALLV if k not in v]
+    if not miss: return ''
+    regs = [rg for rg in ('euw', 'kr', 'na') if all(REGK[rk][rg] in miss for rk in 'edm')]
+    rest = [VN[k] for k in miss if not any(k == REGK[rk][rg] for rg in regs for rk in 'edm')]
+    return ' No games in ' + ' or '.join([rg.upper() for rg in regs] + rest) + '.'
 def note(e):
     v = {k: x[0] for k, x in e['v'].items()}; ts = [x[2] for x in e['v'].values()]
+    ng = no_games(v); nv = f'all {len(ts)} views with games' if ng else 'every rank and region'
     lo, hi = min(v.values()), max(v.values())
     sure = {k: x[0] for k, x in e['v'].items() if x[1] <= 1}   # 'Mixed' only compares views with enough games
     lo_k, hi_k = (min(sure, key=sure.get), max(sure, key=sure.get)) if sure else (None, None)
     out = []
     ev_ = [v[k] for k in ['euw', 'kr', 'na'] if k in v]
     nz = ts.count('Z')
-    if all(t in 'ZS' for t in ts) and nz: out.append((10, f'Outlier (Z) in all {len(ts)} rank and region views.' if nz == len(ts) else f'S or better in all {len(ts)} rank and region views, an outlier (Z) in {nz} of them.'))
+    if all(t in 'ZS' for t in ts) and nz: out.append((10, (f'Outlier (Z) in all {len(ts)} rank and region views' + ('' if not ng else ' with games') + '.' if nz == len(ts) else f'S or better in all {len(ts)} rank and region views' + ('' if not ng else ' with games') + f', an outlier (Z) in {nz} of them.') + ng))
     elif all(e['v'].get(k, [0, 0, ''])[2] == 'Z' for k in 'EDM'): out.append((10, f'Outlier at every rank: {f1(v["E"])} in Emerald+, {f1(v["D"])} in Diamond+, {f1(v["M"])} in Master+.'))
-    elif e['t'] == 'Z' and ev_: out.append((10, f'Outlier in Emerald+, ahead in every region there ({f1(min(ev_))} to {f1(max(ev_))}).'))
-    elif lo >= .5: out.append((7, f'Above average in every rank and region ({f1(lo)} to {f1(hi)}).'))
-    elif hi <= -.5: out.append((7, f'Below average in every rank and region ({f1(lo)} to {f1(hi)}).'))
+    elif e['t'] == 'Z' and ev_: out.append((10, f'Outlier in Emerald+, ahead in every region there ({f1(min(ev_))} to {f1(max(ev_))}).' if len(ev_) == 3 else f'Outlier in Emerald+, ahead in ' + ' and '.join(k.upper() for k in ['euw', 'kr', 'na'] if k in v) + f' there ({f1(min(ev_))} to {f1(max(ev_))}), no ' + ' or '.join(k.upper() for k in ['euw', 'kr', 'na'] if k not in v) + ' games.'))
+    elif lo >= .5: out.append((7, f'Above average in {nv} ({f1(lo)} to {f1(hi)}).' + ng))
+    elif hi <= -.5: out.append((7, f'Below average in {nv} ({f1(lo)} to {f1(hi)}).' + ng))
     elif sure and sure[hi_k] - sure[lo_k] >= 1.8 and sure[hi_k] > .3 and sure[lo_k] < -.3: out.append((8, f'Mixed: {f1(sure[hi_k])} in {VN[hi_k]}, {f1(sure[lo_k])} in {VN[lo_k]}.'))
     E, D, M = v.get('E'), v.get('D'), v.get('M')
     if E is not None and D is not None and M is not None and not any(t.startswith('Outlier at every rank') for _, t in out):
@@ -494,7 +503,7 @@ def note(e):
         elif E - M >= .8: out.append((7, (('Even worse the higher the rank: ' if E < 0 else 'Falls off with rank: ') if D <= E else 'Drops in Master+: ') + ranks))
     if e['pick'] >= 8 and e['score'] <= -.3: out.append((9, f'Very popular ({fx(e["pick"])}% pick in Emerald+) and still losing.'))
     elif e['pick'] >= 5 and e['score'] >= 1: out.append((8, f'Popular ({fx(e["pick"])}% pick in Emerald+) and still winning.'))
-    elif e['pick'] < 1.5: out.append((8, f'Rarely picked ({fx(e["pick"])}% in Emerald+), mostly by mains. Expect less if you are new to it.'))
+    elif e['pick'] < 1.5: out.append((8, f'Rarely picked ({fx(e["pick"])}% in Emerald+). Rare picks are often played by mains, so expect less if you are new to it.'))
     # EUW Diamond+ and Master+ against all regions at the same ranks (EUW is the site's home server)
     if all(k in v for k in ['euwd', 'euwm', 'D', 'M']):
         ev, hb = (v['euwd'] + v['euwm']) / 2, (v['D'] + v['M']) / 2
