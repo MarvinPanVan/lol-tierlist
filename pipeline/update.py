@@ -286,7 +286,7 @@ def role_spread(rows):   # rows: [(score, pick)]; pick-weighted sd of the regula
     w = sum(p for _, p in W); m = sum(v * p for v, p in W) / w
     return math.sqrt(sum(p * (v - m) ** 2 for v, p in W) / w)
 
-out, meta_tau, prev_cmp, SPREAD = {}, {}, [], {}
+out, meta_tau, prev_cmp, SPREAD, EXG, EXP = {}, {}, [], {}, {}, {}
 MAIN = {}   # champion -> its main role: highest pick rate in Global Emerald+
 for _r in ROLES:
     for _c, _p in opgg('opgg_global_e', _r).pick.items():
@@ -324,8 +324,10 @@ for role in ROLES:
     add('prev', opgg('opgg_global_e', role, P['prev_patch_code']), 'OP.GG Global E+ prev')
     add('prev_d', opgg('opgg_global_d', role, P['prev_patch_code']), 'OP.GG Global D+ prev')
     add('prev_m', opgg('opgg_global_m', role, P['prev_patch_code']), 'OP.GG Global M+ prev')
+    EXG[role] = comp['g'].copy() if 'g' in comp else None   # this patch alone, before last patch is mixed in (worked example)
     # last patch as the starting point for champions this patch did not change (OP.GG Global at every rank):
     # prior = last patch's shrunk value, prior variance = true patch-to-patch change of that rank + last patch's own uncertainty
+    EXP[role] = comp['prev'].copy() if 'prev' in comp else None
     for cur, prv, rk in [('g', 'prev', 'e'), ('d_op', 'prev_d', 'd'), ('m_op', 'prev_m', 'm')]:
         if cur not in comp or prv not in comp or rk not in SC2: continue
         g, pv = comp[cur], comp[prv]; meta_tau[f'patch change {rk.upper()}+|{role}'] = round(math.sqrt(SC2[rk]), 2)
@@ -418,6 +420,9 @@ for role in ROLES:
         bd = BUILDS.get(role, {}).get(c) or {}
         own = {name for key in ['c0', 'c1', 'b0'] for _, name in bd.get(key, [])}
         e['it'] = [[name, kind, text] for name, (kind, text, slot) in P.get('item_changes', {}).items() if slot != 'starter' and name in own] or None
+        # the same for next patch's preview items, for the "yours" recap (only while the next patch is a preview)
+        _nn = P.get('notes', {}).get(P.get('next', {}).get('patch'), {})
+        e['nxi'] = [[x['c'], x['kind'], x['short']] for x in _nn.get('items', []) if _nn.get('status') == 'preview' and x.get('slot') != 'starter' and x['c'] in own] or None
         e['pk0'] = None if val('prev', c, 'pick') is None else round(val('prev', c, 'pick'), 2)
         e['wr0'] = None if val('prev', c, 'win') is None else round(val('prev', c, 'win'), 2)   # last patch's win rate, Global Emerald+ (patch notes page)
         rg, rp = val('g', c, 'raw'), val('prev', c, 'raw')
@@ -557,8 +562,26 @@ for r, e in pop:
     if float(d.loc[e['c'], 'win']) < 50: n_lose += 1
 facts = {'n5': len(pop), 'n5_lose': n_lose, 'z': {r: [e['c'] for e in out[r] if e['t'] == 'Z'] for r in ROLES}}
 
+# ---------- worked example for the method page: one real champion, Emerald+ all regions, step by step ----------
+# The most-picked champion that is Z or S in Emerald+ and was not changed this patch (so the last-patch step shows too).
+def worked_example():
+    cands = [(e['pick'], r, e) for r in ROLES for e in out[r] if e['t'] in ('Z', 'S') and not e.get('rare') and e['c'] not in P['changed_this_patch']]
+    if not cands: return None
+    _, r, e = max(cands, key=lambda x: x[0]); c = e['c']; g0, pv = EXG.get(r), EXP.get(r)
+    if g0 is None or c not in g0.index: return None
+    raw, n, w = float(g0.loc[c, 'raw']), int(g0.loc[c, 'n']), float(g0.loc[c, 'win'])
+    t2 = (meta_tau.get(f'OP.GG Global E+|{r}') or 0) ** 2
+    alone = float(g0.loc[c, 'sh'])
+    prior = float(pv.loc[c, 'sh']) if pv is not None and c in pv.index else None
+    pen = round(spec(e['pick']), 2) if e['pick'] < 2 else 0
+    sd = SPREAD[r]['E']; regs = {rg: e['v'][rg][0] for rg in ('euw', 'kr', 'na') if rg in e['v']}
+    return {'c': c, 'role': r, 'win': round(w, 2), 'n': n, 'avg': round(w - raw, 2), 'raw': round(raw, 2), 'alone': round(alone, 2),
+            'keep': round(t2 / (t2 + 2500 / n), 3) if t2 else None, 'prior': None if prior is None else round(prior, 2),
+            'score': e['score'], 'pick': e['pick'], 'pen': pen, 'sd': sd, 'z': round(e['score'] / sd, 2) if sd else None,
+            'tier': e['t'], 'regs': regs, 'se': e['se']}
+EXAMPLE = worked_example()
 out['_meta'] = {'patch': P['patch'], 'prev_patch': P['prev_patch'], 'next': P['next'], 'grade': grade, 'backtest': backtest,
-                'tau': meta_tau, 'spread': SPREAD, 'facts': facts, 'weights': {'all_regions': VIEW_W}}
+                'tau': meta_tau, 'spread': SPREAD, 'facts': facts, 'weights': {'all_regions': VIEW_W}, 'example': EXAMPLE}
 json.dump(out, open('tiers.json', 'w', encoding='utf-8'), ensure_ascii=False)
 
 # ---------- counter-pick finder: for every champion X, who wins most against it in lane ----------

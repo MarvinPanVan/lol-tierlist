@@ -72,6 +72,12 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   average opponent's win rate per enemy; review 6 Dec 2026: a green 51.3% that was 1.8 below average misled; starred
   champions with under 150 games stay in "Your champions" marked; the side card shows the enemy) (update.py writes `pipeline/counters.json` from `data/opgg_matchups_full.json`, build.py copies it to
   `public/data/<patch>-counters.json`, loaded only when the finder opens). Emerald+, Diamond+ for D+/M+ views. Not remembered.
+- "Yours" row recap (`recapHTML()`, test branch `recap-test`, 6 Dec 2026): per starred champion what the live patch changed
+  (`ch`, core items `it`, move since with the noise check) and what the next patch's preview changes (`nx`, `nxi` = changed
+  core items from the preview, written by update.py). "No listed change" never claims "unaffected"; the preview never gets
+  ranked numbers. The patch notes page answers every starred champion too (changed here / via a core item / no listed change).
+  Method page starts with a worked example (`_meta.example` from update.py `worked_example()`: the most-picked unchanged Z/S
+  champion, every step with two decimals so the arithmetic adds up).
 - "Yours" row (starred champions, localStorage `tl-mine` as `role|champion`): best of yours plus a ban tip (`poolBan()`):
   per opponent, mean over your champions of (actual - own matchup win rate) x n/(n+400) from the counter-finder data,
   times pick / (100 - ban); loads `data/<patch>-counters.json` once someone has stars (20 Nov 2026). Only suggested when

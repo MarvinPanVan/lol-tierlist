@@ -342,6 +342,7 @@ body{background:var(--bg)}
 .champ-head{position:relative;overflow:hidden;padding-top:clamp(24px,3vw,44px)}
 .champ-head::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 25%,transparent),var(--bg) 92%),var(--art) center 22%/cover no-repeat;opacity:.9;pointer-events:none}
 .champ-head .wrap{position:relative}
+.wex{max-width:780px;margin:14px 0 0;padding-left:22px;line-height:1.6;color:var(--mut)}.wex li{margin:0 0 10px}.wex b{color:var(--ink)}
 .crumb{display:inline-block;color:var(--mut);text-decoration:none;font:600 13px Inter,sans-serif;margin-bottom:14px}.crumb:hover{color:var(--ink)}
 /* light mode: the back link sits on full-strength splash art, grey was hard to read (review 6 Dec 2026) */
 :root[data-theme=light] .champ-head .crumb{color:var(--ink);text-shadow:0 0 8px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.95)}

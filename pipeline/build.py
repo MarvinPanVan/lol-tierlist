@@ -427,7 +427,7 @@ def notes_body(p, root):
                   [('pos', ks.count('buff'), 'buffs' if ks.count('buff') != 1 else 'buff'), ('neg', ks.count('nerf'), 'nerfs' if ks.count('nerf') != 1 else 'nerf'),
                    ('', nadj, 'adjusted'), ('', len(n.get('items', [])), 'items' if len(n.get('items', [])) != 1 else 'item')] if v)
     tl = (f'<section class="card pn-tl" aria-labelledby="pn-tlh"><h2 id="pn-tlh" class="sr">Short version</h2><div class="pn-num">{st}</div><ul>{"".join(f"<li>{_lead(t)}</li>" for t in tldr(p, n)[1:])}</ul>'
-          f'<p class="pn-mine" id="pnmine" hidden></p></section>')
+          f'<p class="pn-mine" id="pnmine" data-st="{n["status"]}" data-p="{p}" hidden></p></section>')
     groups = [(k, lab, [x for x in n['champs'] if (x['kind'] if x['kind'] in ('buff', 'nerf') else 'adjust') == k]) for k, lab in GROUPS]
     groups = [(k, lab, sorted(xs, key=lambda x: x['c'])) for k, lab, xs in groups if xs]
     # index: every change on the page, jump links (sticky on desktop)

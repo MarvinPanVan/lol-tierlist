@@ -412,6 +412,7 @@ body{background:var(--bg)}
 .champ-head{position:relative;overflow:hidden;padding-top:clamp(24px,3vw,44px)}
 .champ-head::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 25%,transparent),var(--bg) 92%),var(--art) center 22%/cover no-repeat;opacity:.9;pointer-events:none}
 .champ-head .wrap{position:relative}
+.wex{max-width:780px;margin:14px 0 0;padding-left:22px;line-height:1.6;color:var(--mut)}.wex li{margin:0 0 10px}.wex b{color:var(--ink)}
 .crumb{display:inline-block;color:var(--mut);text-decoration:none;font:600 13px Inter,sans-serif;margin-bottom:14px}.crumb:hover{color:var(--ink)}
 /* light mode: the back link sits on full-strength splash art, grey was hard to read (review 6 Dec 2026) */
 :root[data-theme=light] .champ-head .crumb{color:var(--ink);text-shadow:0 0 8px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.95)}
@@ -1021,6 +1022,7 @@ details.brow{display:block}
 </section>
 
 <!--/B--><!--M--><header class="band hero-band"><div class="wrap"><p class="meta"><span>Patch 26.23</span><span>Updated 27 Nov 2026</span></p><h1>How the tier list is made</h1><p class="lede">Where the numbers come from, how they are combined into one score and tier, how far the big stat sites can be trusted, and what a tier list cannot tell you.</p></div></header>
+<section class="band" id="ex-sec"><div class="wrap"><h2>One champion, step by step</h2><p class="lede">How one real champion gets its score and letter in the default list (Emerald+, all regions), with this patch's numbers.</p><ol class="wex" id="wex"></ol></div></section>
 <section class="band" id="grades-sec">
 <div class="wrap">
 <h2>Same numbers everywhere, very different grades</h2>
@@ -1256,6 +1258,30 @@ function poolHTML(mine){
   }
   return t?`<p class="mi">${t.trim()}</p>`:'';
 }
+// what the patches change for your starred champions (reviews 6 Dec 2026: "will this patch change what I play?"). Only
+// what the notes list: a champion without a listed change says so, which is not the same as "unaffected" (items and
+// matchups can still matter). The next patch is a preview until it is live, so it never gets ranked numbers here.
+function recapHTML(mine){
+  if(ARCH||!mine.length)return '';
+  const KW={buff:'buff',nerf:'nerf'},kw=k=>KW[k]||'changed',NL=(p,c)=>((META.notes||{})[p]||[]).includes(c);
+  const join=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+  const out=[];
+  // the patch that is live now: listed changes and core items, and how the champion moved since (with the noise check)
+  const cur=mine.filter(d=>d.ch||d.it);
+  if(cur.length){const s=cur.map(d=>{const bits=[];if(d.ch)bits.push(`${kw(d.ch[0])}: ${d.ch[1]}`);if(d.it)bits.push(...d.it.map(([n,k])=>`core item ${n} ${ITW[k]||'changed'}`));
+      const mv=d.tr==null?'':Math.floor(d.tr*10+.5)===0?', no change since':`, since then ${d.tr>0?'↑':'↓'} ${fmt(d.tr)}${chance(d)?' (too small to be sure)':''}`;
+      return `<b>${d.c}</b> ${bits.join('; ')}${mv}`;});
+    const rest=mine.filter(d=>!cur.includes(d)).map(d=>d.c);
+    out.push(`<b>In ${META.patch}:</b> ${s.join('. ')}.${rest.length?` No listed change for ${join(rest)}.`:''}`);}
+  else out.push(`<b>In ${META.patch}:</b> no listed change for ${mine.length>1?'any of yours':mine[0].c}.`);
+  // the next patch, while it is a preview
+  const NP=NX().patch;
+  if(NP&&(META.notes||{})[NP]){const nx=mine.filter(d=>d.nx||NL(NP,d.c)||d.nxi);
+    const s=nx.map(d=>{const bits=[];if(d.nx)bits.push(`${kw(d.nx)}: ${d.nxt}`);else if(NL(NP,d.c))bits.push('changed, see the preview');if(d.nxi)bits.push(...d.nxi.map(([n,k,tx])=>`core item ${n} ${ITW[k]||'changed'} (${tx})`));return `<b>${d.c}</b> ${bits.join('; ')}`;});
+    const rest=mine.filter(d=>!nx.includes(d)).map(d=>d.c);
+    out.push(`<b>Coming in ${NP}</b> (preview, no ranked games yet): ${s.length?s.join('. ')+'.':''}${rest.length?`${s.length?' ':''}No listed change for ${join(rest)}.`:''} <a class="nxa" href="${SITE}patch/${NP}/">All numbers</a>`);}
+  return `<p class="mi rcp">${out.join('<br>')}</p>`;
+}
 function sinceVisit(){
   if(ARCH)return;if(!DATA[role]){ensureFull().then(()=>{if(DATA[role])sinceVisit();});return;}let seen=null;try{seen=JSON.parse(localStorage.getItem('tl-seen')||'null');}catch(e){}
   const list=DATA[role],rn=ROLES.find(r=>r[0]===role)[1],t=Object.assign({},seen&&seen.t||{});
@@ -1293,7 +1319,7 @@ function renderBoard(){if(!DATA[role])return;
     const open=RX||rs.length<=5||rs.slice(4).some(d=>d.c===pick||(q&&hit(d.c))),shown=open?rs:rs.slice(0,4);
     return `<div class="row t-R" style="--T:var(--E)"><div class="lab" title="${LABT.R}"><span class="lt">R</span><small>Off-role picks</small></div><div class="chips smalls">${shown.map(d=>chipHTML(d,true,'sm')).join('')}${rs.length>5?`<button type="button" class="ropen" data-ropen="1" aria-expanded="${open}">${open?'Show fewer':`Show all ${rs.length}`} <span>under 1.5% pick</span></button>`:''}</div></div>`;})();
   const mine=list.filter(d=>isMine(d.c)&&tierOf(d)).sort((a,b)=>(SV(b)??-99)-(SV(a)??-99));
-  if(mine.length)$('board').insertAdjacentHTML('afterbegin',`<div class="row mine-row" style="--T:var(--acc)"><div class="lab" title="Your champions, saved in this browser only"><span class="lt">★</span><small>Yours</small></div><div class="chips">${mine.map(d=>chipHTML(d,true)).join('')}${poolHTML(mine)}</div></div>`);
+  if(mine.length)$('board').insertAdjacentHTML('afterbegin',`<div class="row mine-row" style="--T:var(--acc)"><div class="lab" title="Your champions, saved in this browser only"><span class="lt">★</span><small>Yours</small></div><div class="chips">${mine.map(d=>chipHTML(d,true)).join('')}${poolHTML(mine)}${recapHTML(mine)}</div></div>`);
 }
 const OPGG={wukong:'monkeyking',nunuwillump:'nunu',renataglasc:'renata'};
 const opgg=(c,pg='build')=>`https://op.gg/lol/champions/${OPGG[slug(c)]||slug(c)}/${pg}/${role}`;
@@ -1713,8 +1739,27 @@ if(INIT_CHAMP&&!location.hash){const el=document.getElementById(INIT_CHAMP);if(e
 document.addEventListener('click',e=>{const b=e.target.closest('.pn-share');if(!b)return;const u=b.dataset.u,lab=b.textContent,done=t=>{b.textContent=t;setTimeout(()=>b.textContent=lab,1600);};
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:b.dataset.t,url:u}).catch(()=>{});return;}
   (navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>done('Copied'),()=>{b.title=u;done('Copy failed, link in tooltip');});});
-if(mine.length){const el=$('pnmine');el.hidden=false;el.innerHTML='★ Your starred champions in this patch: '+mine.map(a=>`<a href="${a.getAttribute('href')}">${a.dataset.pc}</a>`).join(', ')+'.';}
+// every starred champion gets an answer: changed here (link to its card), or no listed change; a preview says it has no ranked games yet
+{const el=$('pnmine'),star=[...new Set(MINE.map(m=>m.split('|').pop()))];
+ if(el&&star.length){const ch=new Map(mine.map(a=>[a.dataset.pc,a])),yes=star.filter(c=>ch.has(c)),no=star.filter(c=>!ch.has(c)),pv=el.dataset.st!=='live';
+  el.hidden=false;
+  // a changed core item counts too: the item cards list who has it in a core build (not starter items)
+  const itm=c=>[...document.querySelectorAll('article.pn-c[id^="i-"]')].filter(a=>{const u=a.querySelector('.pn-ul');return u&&/^Core/.test(u.textContent)&&[...a.querySelectorAll('.pn-f')].some(f=>f.getAttribute('aria-label')===c);}).map(a=>`<a href="#${a.id}">${a.querySelector('h3').textContent}</a>`);
+  const viaItem=no.filter(c=>itm(c).length),none=no.filter(c=>!itm(c).length);
+  el.hidden=false;
+  el.innerHTML=`★ Your starred champions: ${yes.length?yes.map(c=>`<a href="${ch.get(c).getAttribute('href')}">${c}</a>`).join(', ')+(yes.length>1?' are':' is')+' changed here.':'none of them is changed here.'}${viaItem.map(c=>` ${c} isn't, but its core item ${itm(c).join(' and ')} is.`).join('')}${none.length?` No listed change for ${none.join(', ')}.`:''}${pv?` This is a preview, so there are no ranked games for ${el.dataset.p} yet.`:''}`;}}
 }else if(PAGE==='method'){
+// worked example (update.py worked_example): every step with the real numbers, so the method is not just a list of rules
+{const x=META.example,el=$('wex');if(el){if(!x){el.closest('section').hidden=true;}else{
+  const RNx={top:'Top',jungle:'Jungle',mid:'Mid',adc:'ADC',support:'Support'}[x.role],f=fmt,f2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2),rg=Object.entries(x.regs).map(([k,v])=>`${k.toUpperCase()} ${f(v)}`).join(', ');
+  const zmiss=[x.score<1.8?`a score of +1.8 (it has ${f(x.score)})`:'',x.z<1.6?`1.6 spreads (it has ${x.z.toFixed(2)})`:'',...Object.entries(x.regs).filter(([,v])=>v<1.5).map(([k,v])=>`${k.toUpperCase()} at +1.5 (it has ${f(v)})`),x.pick<2?'2% pick':''].filter(Boolean);
+  el.innerHTML=[
+   `<b>Win rate.</b> ${x.c} (${RNx}) wins ${x.win.toFixed(2)}% of ${x.n.toLocaleString('en-US')} Global Emerald+ games on OP.GG. The average ${RNx} pick wins ${x.avg.toFixed(2)}% (weighted by how often each is picked), so the raw gap is ${f2(x.raw)} points.`,
+   `<b>Sample size.</b> A gap from few games is pulled toward 0, because a few hundred games can swing it by 2 points on luck alone.${x.keep!=null?` With this many games ${x.c} keeps ${Math.round(x.keep*100)}% of it:`:''} ${f2(x.alone)}.`,
+   x.prior!=null?`<b>Last patch.</b> Riot didn't change ${x.c} this patch, so last patch's games count too: there it stood at ${f2(x.prior)}. Both together, weighted by how sure each is: ${f2(x.score+x.pen)}.`:'',
+   `<b>One-tricks.</b> ${x.pen?`It is picked in only ${x.pick.toFixed(1)}% of games, so ${f(x.pen)} comes off, an estimate of how much its mains flatter it.`:`It is picked in ${x.pick.toFixed(1)}% of games, over 2%, so nothing comes off for one-tricks.`} Score: <b>${f(x.score)}</b> on the site (${f2(x.score)}, ±${x.se.toFixed(1)}).`,
+   `<b>Letter.</b> ${RNx} scores spread out by ${x.sd.toFixed(2)} points in Emerald+, so ${f2(x.score)} is ${x.z.toFixed(2)} spreads above average. S starts at 1.25 spreads when every region is above average too (${rg}).${x.tier==='Z'?' It also clears every outlier line (+1.8, 1.6 spreads, every region at +1.5, 2% pick):':zmiss.length?` Outlier (Z) would also need ${zmiss.join(', ')}.`:''} Result: <b>${x.tier}</b>.`
+  ].filter(Boolean).map(s=>`<li>${s}</li>`).join('');}}}
 $('sites').innerHTML=SITES.map(s=>`<tr><td data-l="Site"><b>${s[1]?`<a href="${s[1]}" rel="noopener">${s[0]}</a>`:s[0]}</b></td><td data-l="Home">${s[2]}</td><td data-l="Read">${s[3]}</td><td data-l="Verdict">${s[4]}</td></tr>`).join('');
 {const b=META.backtest;$('btline').innerHTML=`<b>Check:</b> for the ${b.n} champion-role pairs that were not changed this patch, last patch's numbers line up with this patch's at r = ${b.r.toFixed(2)} (1 = perfect). ${(()=>{const d=b.mse_raw-b.mse_shrunk,g=`average squared gap ${b.mse_shrunk} vs ${b.mse_raw} unpulled, most of it this patch's own sampling noise`;return Math.abs(d)<.01?`Pulling last patch toward zero first barely changed how well it predicts (${g}), because last patch had so many games.`:d>0?`Pulling last patch toward zero first made it a better guess (${g}).`:`Pulling last patch toward zero first made it a slightly worse guess this time (${g}).`;})()}${b.cover!=null?` And the ± range: ${b.cover}% of them landed inside last patch's range. With nothing but luck moving them that would be about 90%, so the rest is real movement from item changes and the meta, which no ± can see coming.`:''}`;}
 renderGrade();
