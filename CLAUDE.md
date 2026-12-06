@@ -68,7 +68,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   panel button "Who beats X?"). Between 981 and 1599px wide the search is a magnifier button that opens on click or "/"
   so the four layouts fit on one line:
   tap the enemy laner, get every pick in that role ranked by the gap to what an average opponent gets against it, shrunk by
-  games (rows: raw game win rate in plain colour, then "+2.5 vs avg" coloured only when clear; counters.json `b` = the
+  games (rows: raw game win rate in plain colour, then "+2.5 vs avg" coloured only when clear, i.e. 1.96+ standard errors
+  (`CLEAR_CP`, Marvin 6 Dec 2026: with 50+ opponents each, 1.64 let about a third of coloured rows be luck; ban tip uses it too); counters.json `b` = the
   average opponent's win rate per enemy; review 6 Dec 2026: a green 51.3% that was 1.8 below average misled; starred
   champions with under 150 games stay in "Your champions" marked; the side card shows the enemy, also from a shared link;
   a tag beside the heading names the data, "Global Diamond+ matchups, not EUW Master+" when the list shows another view) (update.py writes `pipeline/counters.json` from `data/opgg_matchups_full.json`, build.py copies it to
@@ -95,6 +96,10 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   champion page date line over art, Build core items cut with "...", method grades on phones (OP.GG match under each name,
   long bar labels inside the bar). Not done on purpose: quieter rows without boxes, gold only for selection, toolbar in
   rows, neutral chart dots, one big homepage card on phones (restyling on principle, partly the look rejected on 21 Nov).
+- Model review of 6 Dec 2026, decided by Marvin: no "borderline" mark on the list (44 of 49 S/Z have a ± reaching into A,
+  the side card's "could be A" covers it). To test at the 26.24 update, no list change: do champions whose core items
+  changed move more between patches (looser prior for them?), and a fairer method-page backtest than "beats predicting 0"
+  (this patch's own games alone vs with last patch, day-5 inputs against day-8's extra games).
 - Method page check: `backtest.cover` = % of unchanged champions whose value lands inside last patch's ± range (about 85-90%
   is healthy; far below means the ± is too narrow).
 - Patch notes pages: `/patch/<patch>/` for every patch in `patch.json` `notes`, `/patch/` = the newest live one. Built by
@@ -225,7 +230,12 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
      Master+ (Marvin, 20 Nov 2026; Emerald+ only before). Prior variance = true patch-to-patch change of that rank,
      fitted once over all roles (per role it was noise: 0.17 to 0.96 at Master+), + last patch's own sd. 26.23: 0.17 /
      0.31 / 0.44. Backtest 26.22 -> 26.23 with other games: error 0.06 / 0.16 / 0.40 vs 1.8 predicting 0, cover 91%.
-   - One-trick penalty 0.4*ln(2/pick) when pick < 2%.
+   - One-trick penalty 0.4*ln(2/pick) when pick < 2%. It is a guess until the mastery data exists, so tiers.json keeps what it
+     took off per view (`e.pen`, only where 0.05+) and the side card shows "Without the one-trick estimate: +2.0 (0.3 comes off
+     for a 0.9% pick rate)" (Marvin, 6 Dec 2026; a model review found 158 of 2,827 letters depend on it).
+   - Which champions are listed in a role: 0.6%+ pick in Global Emerald+, or 1.5%+ in any one of the 12 views, and data in 4
+     of 5 consensus sets (Marvin, 6 Dec 2026: Karthus ADC was 2% of EUW Master+ games but 0.59% in Global Emerald+, so missing).
+     Where such a pick is under 1.5% it is rare-flagged like any other. Added Karthus ADC and Riven mid; no other letter moved.
    - Views (Marvin chose this in 26.22): every list is one rank (Emerald+, Diamond+, Master+) x one region (All, EUW,
      KR, NA), 12 views, all scored the same way with the same tier rules. Site controls: Rank and Region buttons, the
      panel grid (tap a cell to switch), stored in localStorage `tl-view` as `rank|region`.

@@ -357,9 +357,13 @@ for role in ROLES:
         pr = [(v, w) for v, w in pairs if v is not None]
         return sum(v * w for v, w in pr) / sum(w for _, w in pr) if pr else None
 
-    # list a champion in a role if it has real presence there: 0.6%+ pick in Global Emerald+ and data in 4 of 5 consensus sets
+    # list a champion in a role if it has real presence there: 0.6%+ pick in Global Emerald+, or 1.5%+ in any one view
+    # (Marvin, 6 Dec 2026: Karthus ADC was 2% of EUW Master+ games and missing, only 0.59% in Global Emerald+), and data in
+    # 4 of 5 consensus sets. Where such a pick is under 1.5% it gets the rare flag like any other, so it sits in Off-role picks.
     cov = lambda c: sum(c in comp[k].index for k in ['g', 'euw', 'kr', 'na', 'm_op'])
-    champs = [c for c in base.index if base.loc[c, 'pick'] >= 0.6 and cov(c) >= 4]
+    vpick = lambda c: max([float(comp[k].loc[c, 'pick']) for k in ['g', 'euw', 'kr', 'na', 'd_op', 'euwd', 'krd', 'nad', 'm_op', 'euwm', 'krm', 'nam']
+                           if k in comp and c in comp[k].index and 'pick' in comp[k].columns] or [0])
+    champs = [c for c in base.index if (base.loc[c, 'pick'] >= 0.6 or vpick(c) >= 1.5) and cov(c) >= 4]
     res = []
     AUX = {}
     for c in champs:
@@ -377,7 +381,7 @@ for role in ROLES:
         # S and Z also need every region on side: each region's own value (the pulled one, before the one-trick correction)
         # above average for S and at +1.5 or more for Z. The raw region numbers were used until 20 Nov 2026; this early in a
         # patch they swing by +-2 from luck, which decided 26 of 38 S/Z calls.
-        V = {}
+        V = {}; PEN = {}   # PEN: what the one-trick estimate takes off per view, so the side card can show the score without it (Marvin, 6 Dec 2026)
         for rk in 'edm':
             blk = GBLK[rk]
             b = avg([(val(k, c), w) for k, w in blk]); bsd = avg([(val(k, c, 'sd'), w) for k, w in blk])   # errors treated as fully correlated (sites share games)
@@ -392,13 +396,14 @@ for role in ROLES:
             pk = val(PICKK[rk], c, 'pick'); pk = pick if pk is None else pk
             if b is not None:
                 s_ = round(b - spec(pk), 2); se_ = round(1.64 * bsd, 2); rv = [x for x, _ in reg.values()]
-                V[rk.upper()] = [s_, se_, None]; AUX[(c, rk.upper())] = (pk, all(x > 0 for x in rv), s_ >= 1.8 and all(x >= 1.5 for x in rv))
+                V[rk.upper()] = [s_, se_, None]; PEN[rk.upper()] = round(spec(pk), 2); AUX[(c, rk.upper())] = (pk, all(x > 0 for x in rv), s_ >= 1.8 and all(x >= 1.5 for x in rv))
             for rg, k in REGK[rk].items():
                 if rg not in reg: continue
                 pk2 = val(k, c, 'pick'); est, sd = reg[rg]
                 s2 = round(est - spec(pk2), 2)
-                V[k] = [s2, round(1.64 * sd, 2), None]; AUX[(c, k)] = (pk2, est > 0, s2 >= 1.8 and est >= 1.5)
+                V[k] = [s2, round(1.64 * sd, 2), None]; PEN[k] = round(spec(pk2), 2); AUX[(c, k)] = (pk2, est > 0, s2 >= 1.8 and est >= 1.5)
         e['v'] = V
+        if any(x >= .05 for x in PEN.values()): e['pen'] = {k: x for k, x in PEN.items() if x >= .05}
         e['score'], e['se'], e['t'] = V['E']   # Emerald+, all regions: the default view (homepage, link previews, history)
         e['g'] = None if val('g', c, 'raw') is None else round(val('g', c, 'raw'), 2)   # raw Global Emerald+, for the history chart
         # games, pick, ban and win rate per dataset, so the site can show the numbers of the view you are in
@@ -596,7 +601,10 @@ json.dump(out, open('tiers.json', 'w', encoding='utf-8'), ensure_ascii=False)
 # ---------- counter-pick finder: for every champion X, who wins most against it in lane ----------
 # From X's own full matchup list (OP.GG counters page, 150+ games), turned around: C's win rate against X. Ranked by C's
 # gap to what an average opponent gets against X, pulled toward 0 by sample size (tau per role and rank, like the panel's
-# matchups); clear = a gap of 1.64+ standard errors. Written to counters.json, the site loads it when the finder opens.
+# matchups); clear = a gap of 1.96+ standard errors (CLEAR_CP). Written to counters.json, the site loads it when the finder opens.
+# clear = 1.96 standard errors here, not 1.64 (Marvin, 6 Dec 2026): a champion is checked against 50+ opponents, so at 1.64 about
+# 1 in 10 looks clear by luck alone and maybe a third of the coloured rows were luck; 1.96 halves that. The ban tip uses the same flag.
+CLEAR_CP = 1.96
 if MUF and MU:
     cdat = {}
     for rk, D_ in MUF.items():
@@ -613,7 +621,7 @@ if MUF and MU:
             big = [(d, v) for _, L_ in items for *_, d, v in L_ if 2500 / v >= 300]
             t2 = max(sum(d * d - v for d, v in big) / len(big), 1) if big else 1
             for k, L_ in items:
-                rows = sorted([(op, n, w, d * t2 / (t2 + v), 1 if abs(d) / math.sqrt(v) >= 1.64 else 0) for op, n, w, d, v in L_], key=lambda x: -x[3])
+                rows = sorted([(op, n, w, d * t2 / (t2 + v), 1 if abs(d) / math.sqrt(v) >= CLEAR_CP else 0) for op, n, w, d, v in L_], key=lambda x: -x[3])
                 for op, *_ in rows:
                     if op not in ix: ix[op] = len(names); names.append(op)
                 res.setdefault(role, {})[nm(k.split('|')[1])] = [[ix[op], round(1000 * (n - w) / n), n, cl] for op, n, w, _, cl in rows]
