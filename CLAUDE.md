@@ -70,7 +70,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   tap the enemy laner, get every pick in that role ranked by the gap to what an average opponent gets against it, shrunk by
   games (rows: raw game win rate in plain colour, then "+2.5 vs avg" coloured only when clear; counters.json `b` = the
   average opponent's win rate per enemy; review 6 Dec 2026: a green 51.3% that was 1.8 below average misled; starred
-  champions with under 150 games stay in "Your champions" marked; the side card shows the enemy) (update.py writes `pipeline/counters.json` from `data/opgg_matchups_full.json`, build.py copies it to
+  champions with under 150 games stay in "Your champions" marked; the side card shows the enemy, also from a shared link;
+  a tag beside the heading names the data, "Global Diamond+ matchups, not EUW Master+" when the list shows another view) (update.py writes `pipeline/counters.json` from `data/opgg_matchups_full.json`, build.py copies it to
   `public/data/<patch>-counters.json`, loaded only when the finder opens). Emerald+, Diamond+ for D+/M+ views. Not remembered.
 - "Yours" row (starred champions, localStorage `tl-mine` as `role|champion`): best of yours plus a ban tip (`poolBan()`):
   per opponent, mean over your champions of (actual - own matchup win rate) x n/(n+400) from the counter-finder data,
@@ -124,7 +125,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   `?show=table|chart|counter` the layout (Tiers has none), `?rank=diamond|master&region=euw|kr|na` the view (nothing for
   Emerald+ all regions), `&vs=ezreal` the counter finder's enemy. Every layout or view switch goes through `syncURL()`
   (replaceState), so a reload or a shared link shows the same thing (Marvin, 21 Nov 2026; view and enemy since the review of
-  6 Dec 2026). A link's view counts for that visit only: the saved `tl-view` changes only when the visitor taps rank or region.
+  6 Dec 2026). A link's view counts for that visit only: the saved `tl-view` changes only when the visitor taps rank or region; the
+  address keeps the view unless it is Emerald+ all regions and also the saved view, so a reload keeps a link's view.
   Share buttons always write rank and region (`viewQ()`), plus the patch on an archive; the header share also the layout and
   enemy. The homepage stays the homepage with a role or champion hash (`/#adc`), with its three art cards: a redirect to the
   role page (from an AI review) was taken back on 6 Dec 2026 because Marvin missed the cards. `#board-sec` is only a jump mark for links from other pages and is removed on
