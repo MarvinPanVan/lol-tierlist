@@ -91,7 +91,8 @@ with sync_playwright() as p:
     if fr.evaluate("(document.querySelector('.panel h3')||{}).textContent") != 'Ezreal': problems.append('a shared counter link shows another champion in the side card')
     if 'not EUW Master+' not in (fr.evaluate("(document.querySelector('.cpds')||{}).textContent") or ''): problems.append('counter results do not say their data differs from the view')
     # a role tab on a role page loads that role's own page, header included (6 Dec 2026: /mid/ showed the Top header)
-    fr.goto(B + '/top/?rank=master&region=all'); fr.wait_for_timeout(1200); fr.click('[data-r="mid"]'); fr.wait_for_timeout(1800)
+    fr.goto(B + '/top/?rank=master&region=all'); fr.wait_for_timeout(1200); fr.evaluate("window.__same=1"); fr.click('[data-r="mid"]'); fr.wait_for_timeout(1800)
+    if not fr.evaluate("window.__same===1"): problems.append('switching roles on a role page loads a whole new page (slow); it should switch in place')
     if fr.evaluate("document.querySelector('header.head h1').textContent.trim()") != 'Mid tier list' or '/mid/' not in fr.url or 'rank=master' not in fr.url:
         problems.append(f'role tab on a role page did not open the Mid page with its header and view: {fr.url}')
     fr.close(); pg.evaluate("localStorage.removeItem('tl-view')")

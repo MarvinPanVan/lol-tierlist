@@ -131,8 +131,11 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   Strongest picks (every Z and S, grouped under one Z and one S letter, each chip = portrait, name, role, score), Best bans across roles (per champion: score x pick summed over its roles
   with a positive score, divided by 100 - ban of its most-picked role), Popular but losing, Moved most and Changing next
   patch (deduplicated, first six with a "Show all" button). Role pages show the same cards for their role only (`renderSide` does both).
-  On role pages a role tab, search hit or card for another role loads that role's real page (`navRole`), keeping the layout
-  and rank/region but not the counter enemy; only the homepage switches roles in place (6 Dec 2026: /mid/ showed Top's header).
+  On role pages a role tab, search hit or card for another role switches in place and swaps in that role's header: every role
+  page carries all five headers (`TL.HEADS` from build.py `RHEADS`, ~3 KB zipped; `swapHead()` in render), pushState to
+  /<role>/, keeps layout and rank/region, drops the counter enemy (6 Dec 2026: first only the list switched and /mid/ showed
+  Top's header; then a full page load per switch took 1-2 s, which Marvin found too slow; now ~0.1 s). The homepage switches
+  in place under its own header. Champion pages still load the role page.
   Role page head (Marvin, 6 Dec 2026, he preferred the homepage's head): title, the four points, and the role's top three
   (Z, then S, filled with A; `role_top3()` in build.py) as the same art cards as the homepage, Emerald+ all regions.
   Layouts: Tiers, Table and Chart (pick rate vs score; the nav link "Pick vs win" opens it). On desktop champion page

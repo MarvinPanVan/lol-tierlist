@@ -174,9 +174,9 @@ def head_champ(r, e, root):
             f'<div class="ctiers">{tiers}</div>'
             f'<p class="take">{E(e.get("note") or "")}</p><div class="hacts">{SHARE}</div></div></header>')
 
-def page(rel, keep, root, page_kind, role, title, ogtitle, desc, url, ogimg, champ='', head=''):
+def page(rel, keep, root, page_kind, role, title, ogtitle, desc, url, ogimg, champ='', head='', heads=None):
     h = strip(T, keep)
-    rep = {'__HEAD__': head, '__CHAMP__': json.dumps(champ, ensure_ascii=False), '__TITLE__': html.escape(title), '__OGTITLE__': html.escape(ogtitle, quote=True), '__DESC__': html.escape(desc, quote=True),
+    rep = {'__HEADS__': json.dumps(heads, ensure_ascii=False).replace('</', '<\\/') if heads else 'null', '__HEAD__': head, '__CHAMP__': json.dumps(champ, ensure_ascii=False), '__TITLE__': html.escape(title), '__OGTITLE__': html.escape(ogtitle, quote=True), '__DESC__': html.escape(desc, quote=True),
            '__URL__': url, '__OGIMG__': ogimg, '__ROOT__': root, '__PAGE__': page_kind, '__ROLE__': role, '__PATCH__': PATCH}
     for k, v in rep.items(): h = h.replace(k, v)
     write(rel, h.replace('__DATA__', data_for(role, page_kind)))
@@ -195,10 +195,13 @@ def cdesc(e, name, tiers):   # champion page description: tiers, then whole note
 base_desc = f'LoL tier list for patch {PATCH}, every role. Five stat sites combined, four more as checks, corrected for small samples and one-tricks. No ads.'
 z = [c for r, _, _ in ROLES for c in D['_meta']['facts']['z'][r]]
 page('index.html', 'B', '', 'home', 'top', f'LoL Tier List: patch {PATCH}, every role', f'LoL Tier List {PATCH}' + (f": {', '.join(z[:-1])} and {z[-1]} lead" if len(z) > 1 else ''), base_desc, SITE, SITE + 'og.png', head=head_home(''))
+# every role page carries all five role headers (about 3 KB zipped), so switching roles swaps the list and the header in place
+# instead of loading a whole page (Marvin, 6 Dec 2026: the page load took 1 to 2 seconds per switch)
+RHEADS = {r: [f'{name} tier list, patch {PATCH} | LoL Tier List', head_role(r)] for r, name, plural in ROLES}
 for r, name, plural in ROLES:
     page(f'{r}/index.html', 'B', '../', 'board', r, f'{name} tier list, patch {PATCH} | LoL Tier List', f'{name} tier list for patch {PATCH}',
          f'Best {plural} in patch {PATCH}: {top_line(r)}. Five stat sites combined, no ads.'[:160],
-         SITE + r + '/', SITE + f'og-{r}.png', head=head_role(r))
+         SITE + r + '/', SITE + f'og-{r}.png', head=head_role(r), heads=RHEADS)
     for e in D[r]:   # one page per champion and role
         sl = slug(e['c']); tiers = ', '.join(f"{n} {e['v'][k][2]}" for k, n in RKN if k in e['v'])
         page(f'{r}/{sl}/index.html', 'B', '../../', 'champ', r, f"{e['c']} {name}, patch {PATCH}: {e['t']} tier | LoL Tier List",

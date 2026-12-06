@@ -544,8 +544,13 @@ function renderGrade(){
   $('grade').innerHTML=`<div class="gr h"><span></span><span>Grades follow win rate</span><span>Grades follow popularity</span><span class="cv">Win rates vs OP.GG</span></div>`+GRADE.map(([n,w,p,c])=>{const bar=(v,col)=>`<div class="gb"><span class="z" style="left:${sx(0)}%"></span><i style="left:${v<0?sx(v):sx(0)}%;width:${Math.abs(sx(v)-sx(0))}%;background:var(${col})"></i>${(()=>{const e=Math.max(sx(v),sx(0));const s=(v<0?"−":"")+Math.abs(v).toFixed(2);return e>62?`<em class="in" style="right:${100-e}%">${s}</em>`:`<em style="left:${e}%">${s}</em>`})()}</div>`;return `<div class="gr"><b>${n}</b>${bar(w,'--pos')}${bar(p,'--faint')}<span class="cv" style="text-align:right;font-variant-numeric:tabular-nums">${c==null?'n/a':c.toFixed(2)}</span></div>`;}).join('');
 }
 function openPanel(o){$('panel').classList.toggle('open',o&&narrow());$('scrim').classList.toggle('open',o&&narrow());}
+let HEADR=PAGE==='board'?INIT_ROLE:null;
+function swapHead(){   // role pages: put the shown role's header in place (title, points, art cards) and the tab title
+  if(PAGE!=='board'||!TL.HEADS||role===HEADR||!TL.HEADS[role])return;const h=document.querySelector('header.band.head');if(!h)return;
+  h.outerHTML=TL.HEADS[role][1];document.title=TL.HEADS[role][0];HEADR=role;}
 function render(){
   if(!DATA[role]){ensureFull().then(()=>{if(DATA[role])render();});return;}
+  swapHead();
   const list=DATA[role];
   if(!list.some(d=>d.c===pick&&tierOf(d)))pick=(list.find(d=>tierOf(d)==='Z')||list.find(d=>tierOf(d)==='S')||list[0]).c;
   renderControls();renderBoard();renderPanel();renderSide();drawMap();
@@ -618,10 +623,11 @@ const isRole=h=>ROLES.some(([k])=>k===h);
 const roleFromPath=()=>{const m=location.pathname.match(/\/(top|jungle|mid|adc|support)\/(?:[a-z0-9]+\/?)?$/);return m?m[1]:null;};
 const champFromHash=()=>{const h=decodeURIComponent(location.hash.slice(1)).toLowerCase();const d=(DATA[role]||[]).find(x=>slug(x.c)===h);return d?d.c:null;};
 function navRole(r,champ){
-  // champion pages, and role pages switching to another role, load that role's real page: its header (title, points, art cards)
-  // is static HTML, so switching only the list left the Top header on a /mid/ address (Marvin, 6 Dec 2026). The homepage keeps
-  // switching in place under its own header. A counter enemy belongs to the old role, so it stays behind.
-  if(PAGE==='champ'||(PAGE==='board'&&r!==roleFromPath())){const sp=new URLSearchParams(location.search);if(r!==roleFromPath())sp.delete('vs');const q=sp.toString();location.href=SITE+r+'/'+(q?'?'+q:'')+(champ?'#'+slug(champ):'');return;}
+  // champion pages load the role page. Role pages switch in place and swap in that role's header from TL.HEADS (swapHead in
+  // render), so the address, list and header always match without a page load (Marvin, 6 Dec 2026). A counter enemy belongs to
+  // the old role, so it stays behind.
+  if(PAGE==='champ'||(PAGE==='board'&&!TL.HEADS&&r!==roleFromPath())){const sp=new URLSearchParams(location.search);if(r!==roleFromPath())sp.delete('vs');const q=sp.toString();location.href=SITE+r+'/'+(q?'?'+q:'')+(champ?'#'+slug(champ):'');return;}
+  if(PAGE==='board'&&r!==role){const sp=new URLSearchParams(location.search);sp.delete('vs');const q=sp.toString();role=r;pick=champ||null;try{history.pushState(null,'',SITE+r+'/'+(q?'?'+q:'')+(champ?'#'+slug(champ):''));}catch(e){}render();return;}
   role=r;pick=champ||null;
   if(PAGE==='home'){try{history.replaceState(null,'',SITE+location.search+'#'+(champ?slug(champ):r));}catch(e){}render();return;}
   const url=SITE+r+'/'+location.search+(champ?'#'+slug(champ):'');try{history.pushState(null,'',url);}catch(e){try{history.replaceState(null,'','#'+(champ?slug(champ):r));}catch(e2){}}render();}
