@@ -132,9 +132,18 @@ def dline(extra=''):
     return f'<p class="dl">Ranked solo/duo, updated {E(UPD)}.{extra}</p>'
 SHARE = '<button type="button" class="ext" data-share="">Share</button>'
 SHARE_ICO = '<button type="button" class="ext ico hico" data-share="" aria-label="Share this page" title="Share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6 7l4-4 4 4M4 12v4h12v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
-def head_role(r):
-    return (f'<header class="band head" style="--R:var(--R{r})"><div class="wrap"><div class="rh"><div class="rt"><span class="ri">{RICON[r]}</span>'
-            f'<div><h1>{RNAME[r]} tier list {SHARE_ICO}</h1>{dline()}</div></div>{take_html(P.get("takes", {}).get(r, ""))}</div></div></header>')
+def role_top3(r, vk='E'):   # the role's three strongest listed picks (Z, then S, filled with A), for the art cards in its page head
+    L = [e for e in D[r] if vk in e['v'] and not (e['v'][vk][3:] or [0])[0] and e['v'][vk][2] in ('Z', 'S', 'A')]
+    return sorted(L, key=lambda e: (TR[e['v'][vk][2]], -e['v'][vk][0]))[:3]
+def lead_cards(pairs, root):   # big art cards (homepage and role pages), Emerald+ all regions like the rest of the page head
+    return ''.join(f'<a class="lead" href="{root}{r}/{slug(e["c"])}/" data-jr="{r}" data-jc="{E(e["c"])}" style="--art:url(/img/splash/{slug(e["c"])}.webp);--R:var(--R{r})">'
+                   f'<span class="lr"><span class="ri">{RICON[r]}</span>{RNAME[r]}</span><span class="lb"><b>{E(e["c"])}</b>'
+                   f'<span><span class="tg" style="--T:{TV(e["t"])}">{e["t"]}</span><span>{f1(e["score"])}</span><span class="lpk">{fx(e["pick"])}% pick</span></span></span></a>' for r, e in pairs)
+def head_role(r, root='../'):
+    # Marvin, 6 Dec 2026: role pages get the homepage's art cards (the role's top three) next to the summary points
+    return (f'<header class="band head rhead" style="--R:var(--R{r})"><div class="wrap"><div class="hero2"><div class="htxt"><div class="rt"><span class="ri">{RICON[r]}</span>'
+            f'<div><h1>{RNAME[r]} tier list {SHARE_ICO}</h1>{dline()}</div></div>{take_html(P.get("takes", {}).get(r, ""))}</div>'
+            f'<div class="leads">{lead_cards([(r, e) for e in role_top3(r)], root)}</div></div></div></header>')
 def strongest(vk='E'):   # every Z and S pick across roles, Z first, then by score (same order as the site's "Strongest picks" card)
     return sorted([(r, e) for r, _, _ in ROLES for e in D[r] if vk in e['v'] and e['v'][vk][2] in ('Z', 'S') and not (e['v'][vk][3:] or [0])[0]], key=lambda x: (TR[x[1]['v'][vk][2]], -x[1]['v'][vk][0]))
 def take_html(tk):   # a role's take: short labelled points (Marvin, 6 Dec 2026: one long paragraph of numbers got skipped)
@@ -147,9 +156,7 @@ def head_home(root):
     hl = P.get('headline', '')
     # the three cards appear in the order the headline names them, so the text and the cards match
     top3 = sorted(strong[:3], key=lambda t: (hl.find(t[1]['c']) if t[1]['c'] in hl else 999))
-    lc = ''.join(f'<a class="lead" href="{root}{r}/{slug(e["c"])}/" data-jr="{r}" data-jc="{E(e["c"])}" style="--art:url(/img/splash/{slug(e["c"])}.webp);--R:var(--R{r})">'
-                 f'<span class="lr"><span class="ri">{RICON[r]}</span>{RNAME[r]}</span><span class="lb"><b>{E(e["c"])}</b>'
-                 f'<span><span class="tg" style="--T:{TV(e["t"])}">{e["t"]}</span><span>{f1(e["score"])}</span><span class="lpk">{fx(e["pick"])}% pick</span></span></span></a>' for r, e in top3)
+    lc = lead_cards(top3, root)
     nx = P.get('next', {})
     pl = f'<a href="{root}patch/{PATCH}/">Patch {PATCH}</a>' if PATCH in NOTES else f'Patch {PATCH}'
     nl = (f'<a href="{root}patch/{nx["patch"]}/">Next patch on {E(nx.get("date", ""))}</a>' if nx.get('patch') in NOTES else f'Next patch on {E(nx.get("date", ""))}') if nx else ''
