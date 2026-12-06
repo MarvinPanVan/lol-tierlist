@@ -87,9 +87,6 @@ with sync_playwright() as p:
     fr.goto(B + '/adc/kogmaw/?rank=master&region=euw'); fr.wait_for_timeout(1200)
     if fr.evaluate("(document.getElementById('vwn')||{}).textContent") != 'EUW Master+': problems.append('a shared link does not open its rank and region')
     fr.close(); pg.evaluate("localStorage.removeItem('tl-view')")
-    # old homepage links open the role's page
-    pg.goto(B + '/#adc'); pg.wait_for_timeout(900)
-    if not pg.url.rstrip('/').endswith('/adc'): problems.append(f'old /#adc link stays on the homepage: {pg.url}')
     # 3) links, images, ids, names, meta
     links = set()
     for u in ['/', '/mid/', '/method/', '/privacy/', '/adc/kogmaw/', '/patch/']:

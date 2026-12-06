@@ -132,7 +132,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   (replaceState), so a reload or a shared link shows the same thing (Marvin, 21 Nov 2026; view and enemy since the review of
   6 Dec 2026). A link's view counts for that visit only: the saved `tl-view` changes only when the visitor taps rank or region.
   Share buttons always write rank and region (`viewQ()`), plus the patch on an archive; the header share also the layout and
-  enemy. Old homepage links `/#adc` and `/#xayah` open the role page (`/adc/`, `/adc/#xayah`) on first load. `#board-sec` is only a jump mark for links from other pages and is removed on
+  enemy. The homepage stays the homepage with a role or champion hash (`/#adc`), with its three art cards: a redirect to the
+  role page (from an AI review) was taken back on 6 Dec 2026 because Marvin missed the cards. `#board-sec` is only a jump mark for links from other pages and is removed on
   arrival. Back and Forward restore patch, role, champion and layout (`popstate`). Old `/#mid` links still work.
 - Patch archive: `public/data/<patch>.json` per patch and `patches.json` (newest 6). build.py always writes the
   current patch in full, so when a new patch comes in, the old file simply stays as the archive. Do not delete them.
@@ -143,8 +144,10 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
 - `pipeline/data`, `pipeline/data2` : raw numbers read from the stat sites for the current patch.
 - `pipeline/update.py` : the whole method, raw files to tiers.json in one run (`python3 pipeline/update.py`).
   Prints a backtest (last patch vs this patch for unchanged champions), fitted spreads and the tiers.
-- `pipeline/patch.json` : texts for the page headers (`updated`, `headline`, `lede` for the homepage, `takes` = two
-  sentences per role, written by hand each patch from the numbers, Marvin's writing rules), patch numbers, previous patch code for the trend files, next patch preview per role
+- `pipeline/patch.json` : texts for the page headers (`updated`, `headline`, `lede` for the homepage, `takes` = per role
+  a list of [label, text] points: Best, Higher ranks, This patch, Popular but losing (Marvin, 6 Dec 2026: one long
+  paragraph of numbers got skipped; build.py `take_html` shows them as labelled points), written by hand each patch
+  from the numbers, Marvin's writing rules), patch numbers, previous patch code for the trend files, next patch preview per role
   (shown on the site and used for buff/nerf flags), `changes` = this patch's champion changes as
   {name: [buff|nerf|adjust, short line]} from Riot's notes, shown on the site, and `changed_this_patch` = the same names
   (no last-patch prior, excluded from the backtest). Summoner's Rift section only: the notes also have a "Classic"
@@ -304,7 +307,7 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
      Check after collecting: pick rates per role add up to roughly 180-200% (two players per role per game) and the
      pick-weighted role average is about 50%.
 4. Update the texts: in `patch.json` `updated`, `headline` (short, names the patch leaders, about 40 characters),
-   `lede` (counts) and the five `takes`; the homepage leader cards are picked by build.py (Z tier, filled with the best S); in
+   `lede` (counts) and the five `takes` (short labelled points, numbers as the site rounds them); the homepage leader cards are picked by build.py (Z tier, filled with the best S); in
    `pipeline/template.html` the top bar pill "Patch xx.xx", the NEXT list ("Changing on ..."), method and limits
    bullets that name champions, footer line, patch info links. Notes per champion live in tiers.json.
    Rewrite notes that no longer match the numbers.
