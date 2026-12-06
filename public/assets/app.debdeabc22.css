@@ -343,6 +343,10 @@ body{background:var(--bg)}
 .champ-head::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 25%,transparent),var(--bg) 92%),var(--art) center 22%/cover no-repeat;opacity:.9;pointer-events:none}
 .champ-head .wrap{position:relative}
 .crumb{display:inline-block;color:var(--mut);text-decoration:none;font:600 13px Inter,sans-serif;margin-bottom:14px}.crumb:hover{color:var(--ink)}
+/* light mode: the back link sits on full-strength splash art, grey was hard to read (review 6 Dec 2026) */
+:root[data-theme=light] .champ-head .crumb{color:var(--ink);text-shadow:0 0 8px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.95)}
+/* an old patch: the header text, date and cards describe the current patch, so they step aside (the banner says which patch) */
+body.archived .head .take,body.archived .head .dl,body.archived .head .ctiers,body.archived .head.home .lede,body.archived .head.home .leads{display:none}
 .ch{display:flex;align-items:center;gap:16px}
 .ch .pic.big{width:72px;height:72px;border-radius:16px}
 .ctiers{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 10px}
@@ -557,7 +561,12 @@ button.irow{cursor:pointer;transition:background .15s}button.irow:hover{backgrou
 #bar .search:focus-within input::placeholder{color:var(--faint)}
 #bar .search::before{z-index:32;pointer-events:none}
 #bar .search:focus-within::before,#bar .search:has(input:not(:placeholder-shown))::before{left:auto;right:293px;top:calc(100% + 29px)}
-#bar .search .res{left:auto;right:0;width:340px;top:calc(100% + 58px)}}}   /* desktop: header link and panel button instead */
+#bar .search .res{left:auto;right:0;width:340px;top:calc(100% + 58px)}
+/* when the bar wraps and the magnifier lands near the left edge (about 1250-1400px), open to the right instead of
+   off the screen (review 6 Dec 2026: at 1348px the field opened 226px past the left edge); .sl is set on focus */
+#bar .search.sl:focus-within input,#bar .search.sl input:not(:placeholder-shown){left:0;right:auto}
+#bar .search.sl:focus-within::before,#bar .search.sl:has(input:not(:placeholder-shown))::before{left:13px;right:auto}
+#bar .search.sl .res{left:0;right:auto}}}   /* desktop: header link and panel button instead */
 .cpback{justify-self:start;font:600 12.5px Inter,sans-serif;color:var(--acc);background:none;border:0;padding:0;cursor:pointer}
 .cpgo{display:block;width:100%;margin:2px 0 14px;padding:10px 12px;border-radius:11px;border:1px solid color-mix(in srgb,var(--acc) 40%,var(--line));background:color-mix(in srgb,var(--acc) 7%,transparent);color:var(--ink);font:600 13px Inter,sans-serif;text-align:left;cursor:pointer}
 .cpgo:hover{background:color-mix(in srgb,var(--acc) 13%,transparent)}.cpgo span{color:var(--acc);margin-left:4px}
@@ -571,12 +580,13 @@ button.irow{cursor:pointer;transition:background .15s}button.irow:hover{backgrou
 .cpe:hover{background:color-mix(in srgb,var(--ink) 9%,var(--card))}.cpe .pic{width:42px;height:42px;border-radius:11px;margin:0}
 .cpe span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cpe[hidden]{display:none}
 .cpl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px}
-.cpr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"p n w" "p g w";column-gap:10px;row-gap:2px;align-items:center;padding:7px 12px 7px 7px;border-radius:11px;background:color-mix(in srgb,var(--ink) 4.5%,var(--card));border:1px solid transparent;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.cpr{display:grid;grid-template-columns:34px minmax(0,1fr) auto;grid-template-areas:"p n w" "p g d";column-gap:10px;row-gap:2px;align-items:center;padding:7px 12px 7px 7px;border-radius:11px;background:color-mix(in srgb,var(--ink) 4.5%,var(--card));border:1px solid transparent;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
 .cpr:hover{background:color-mix(in srgb,var(--ink) 9%,var(--card))}.cpr.mine{border-color:color-mix(in srgb,var(--acc) 55%,transparent)}
 .cpr .pic{grid-area:p;width:34px;height:34px;border-radius:9px;margin:0}
 .cpn{grid-area:n;display:flex;align-items:center;gap:6px;font-weight:600;font-size:14px;min-width:0;white-space:nowrap;overflow:hidden}
 .cpgm{grid-area:g;font-size:12px;color:var(--mut)}
-.cpw{grid-area:w;font:700 16px Inter,sans-serif;font-variant-numeric:tabular-nums}.cpw.good{color:var(--pos)}.cpw.bad{color:var(--neg)}
+.cpw{grid-area:w;justify-self:end;font:700 16px Inter,sans-serif;font-variant-numeric:tabular-nums}
+.cpd{grid-area:d;justify-self:end;font:600 12px Inter,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.cpd.up{color:var(--pos)}.cpd.dn{color:var(--neg)}.cpd.lowdemo{color:var(--faint);font-weight:500}
 .cpw.lowdemo{font-weight:600;color:var(--faint)}
 a.cc{text-decoration:none;color:var(--ink)}
 .bld{display:grid;margin:2px 0 6px;border-radius:12px;background:color-mix(in srgb,var(--ink) 3.5%,transparent)}

@@ -568,11 +568,14 @@ json.dump(out, open('tiers.json', 'w', encoding='utf-8'), ensure_ascii=False)
 if MUF and MU:
     cdat = {}
     for rk, D_ in MUF.items():
-        names, ix, res, by_role = [], {}, {}, {}
+        names, ix, res, by_role, base = [], {}, {}, {}, {}
         for k, Lm in D_.items():
             o_ = MU.get(rk, {}).get('m', {}).get(k, {}).get('o')
             if not o_: continue
             ox = o_[1] / o_[0]
+            # what an average opponent wins against X (per mille): the line the ranking measures each pick against,
+            # shown on the site as "vs average" so a 51% that is still below it doesn't look like a good pick (6 Dec 2026)
+            base.setdefault(k.split('|')[0], {})[nm(k.split('|')[1])] = round(1000 * (1 - ox))
             by_role.setdefault(k.split('|')[0], []).append((k, [(op, n, w, 100 * ((n - w) / n - (1 - ox)), 2500 / n) for op, n, w in Lm]))
         for role, items in by_role.items():
             big = [(d, v) for _, L_ in items for *_, d, v in L_ if 2500 / v >= 300]
@@ -582,7 +585,7 @@ if MUF and MU:
                 for op, *_ in rows:
                     if op not in ix: ix[op] = len(names); names.append(op)
                 res.setdefault(role, {})[nm(k.split('|')[1])] = [[ix[op], round(1000 * (n - w) / n), n, cl] for op, n, w, _, cl in rows]
-        cdat[rk] = {'names': [nm(x) for x in names], 'r': res}
+        cdat[rk] = {'names': [nm(x) for x in names], 'r': res, 'b': base}
     json.dump(cdat, open('counters.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 
 # ---------- summary ----------

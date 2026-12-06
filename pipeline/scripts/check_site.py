@@ -64,8 +64,32 @@ with sync_playwright() as p:
         pg.click('nav.links a[data-mode=counter]'); pg.wait_for_timeout(1500)
         pg.evaluate("document.querySelector('[data-cpe]')&&document.querySelector('[data-cpe]').click()"); pg.wait_for_timeout(600)
         if pg.evaluate("document.querySelectorAll('#board .cpr').length") == 0: problems.append('counter-pick finder shows no picks')
+        # the colour follows the gap to an average opponent, never the raw win rate (review 6 Dec 2026)
+        wrong = pg.evaluate("[...document.querySelectorAll('#board .cpd.up,#board .cpd.dn')].filter(e=>e.classList.contains('up')!==!e.textContent.trim().startsWith('−')).length")
+        if wrong: problems.append(f'{wrong} counter rows coloured against their gap')
+        if 'vs=' not in pg.url: problems.append(f'counter enemy not in the address: {pg.url}')
         pg.click('.cpback'); pg.wait_for_timeout(500)
         if pg.evaluate("document.querySelectorAll('#board .chip').length") == 0: problems.append('"Back to the tier list" does not work')
+    # search opens on screen at every width (review 6 Dec 2026: at 1348px it opened 226px past the left edge)
+    for w in (390, 1024, 1348, 1500):
+        sp = b.new_page(viewport={'width': w, 'height': 900}); sp.goto(B + '/adc/'); sp.wait_for_timeout(800)
+        if w < 981: sp.click('#filt'); sp.wait_for_timeout(300)
+        if sp.is_visible('#q'):
+            sp.click('#q'); sp.keyboard.type('Jinx'); sp.wait_for_timeout(400)
+            r_ = sp.evaluate("()=>[document.getElementById('q').getBoundingClientRect(),document.getElementById('res').getBoundingClientRect()].map(x=>[x.left,x.right])")
+            if any(a < -1 or z > w + 1 for a, z in r_): problems.append(f'search runs off screen at {w}px: {r_}')
+        sp.close()
+    # the view travels with links: the address carries rank and region, and a friend with another saved view sees the sender's
+    pg.goto(B + '/adc/#kogmaw'); pg.wait_for_timeout(900)
+    pg.click('#ranks [data-rk="m"]'); pg.click('#regs [data-rg="euw"]'); pg.wait_for_timeout(400)
+    if 'rank=master' not in pg.url or 'region=euw' not in pg.url: problems.append(f'view not in the address: {pg.url}')
+    fr = b.new_page(viewport={'width': 1440, 'height': 900}); fr.add_init_script("try{localStorage.setItem('tl-view','d|kr')}catch(e){}")
+    fr.goto(B + '/adc/kogmaw/?rank=master&region=euw'); fr.wait_for_timeout(1200)
+    if fr.evaluate("(document.getElementById('vwn')||{}).textContent") != 'EUW Master+': problems.append('a shared link does not open its rank and region')
+    fr.close(); pg.evaluate("localStorage.removeItem('tl-view')")
+    # old homepage links open the role's page
+    pg.goto(B + '/#adc'); pg.wait_for_timeout(900)
+    if not pg.url.rstrip('/').endswith('/adc'): problems.append(f'old /#adc link stays on the homepage: {pg.url}')
     # 3) links, images, ids, names, meta
     links = set()
     for u in ['/', '/mid/', '/method/', '/privacy/', '/adc/kogmaw/', '/patch/']:

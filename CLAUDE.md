@@ -34,7 +34,10 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   rank x region grid, trend, changes, game length, other sites), Build (most common build, OP.GG link) and Matchups (lane
   matchups, who beats X, duos for bot lane, one colour key). `PTAB` keeps the tab while clicking through champions; the
   tab bar sticks while the card scrolls; a soft fade at its bottom edge shows there is more (`.panel::after`). The trend chart
-  plots the score the site showed for each patch (history.json = `score`), so it ends on the card's number. CSS in one block at the end of the stylesheet ("side card, one system").
+  plots the score the site showed for each patch (history.json = `score`), so it ends on the card's number. The line under it
+  ("This patch's games vs 26.22's") is a different number, `tr`, both patches' own games; when the two clearly point
+  different ways it says why (the old dot is a mid-patch read; an unchanged champion's score also counts last patch).
+  "Other sites' letters" name each source's rank (U.GG D+, Lolalytics E+, Mobalytics experts follow popularity). CSS in one block at the end of the stylesheet ("side card, one system").
   Avoid new short class names: three clashes happened on 15 Nov (.pw, .pn-st, .nx, .tbl). grep the template first.
   Scrolling on click (`showPick`): picking a champion from outside the list (header cards, lists below, search) leaves the
   page alone when the chip is already on screen, otherwise centres the chip. Patch notes: index links scroll to the card
@@ -65,11 +68,15 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   panel button "Who beats X?"). Between 981 and 1599px wide the search is a magnifier button that opens on click or "/"
   so the four layouts fit on one line:
   tap the enemy laner, get every pick in that role ranked by the gap to what an average opponent gets against it, shrunk by
-  games (update.py writes `pipeline/counters.json` from `data/opgg_matchups_full.json`, build.py copies it to
+  games (rows: raw game win rate in plain colour, then "+2.5 vs avg" coloured only when clear; counters.json `b` = the
+  average opponent's win rate per enemy; review 6 Dec 2026: a green 51.3% that was 1.8 below average misled; starred
+  champions with under 150 games stay in "Your champions" marked; the side card shows the enemy) (update.py writes `pipeline/counters.json` from `data/opgg_matchups_full.json`, build.py copies it to
   `public/data/<patch>-counters.json`, loaded only when the finder opens). Emerald+, Diamond+ for D+/M+ views. Not remembered.
 - "Yours" row (starred champions, localStorage `tl-mine` as `role|champion`): best of yours plus a ban tip (`poolBan()`):
   per opponent, mean over your champions of (actual - own matchup win rate) x n/(n+400) from the counter-finder data,
-  times pick / (100 - ban); loads `data/<patch>-counters.json` once someone has stars (20 Nov 2026).
+  times pick / (100 - ban); loads `data/<patch>-counters.json` once someone has stars (20 Nov 2026). Only suggested when
+  the drop is at least 1 point after the pull and clear for one of the champions, with the numbers in the sentence;
+  otherwise "No clear ban" (6 Dec 2026: Kog'Maw got "ban Jhin" for half a point).
 - Bot lane duos on the panel (ADCs and supports): OP.GG synergies page, the 10 most played partners
   (`data/opgg_synergy.json`), each against the expected win rate = own + (partner's own in its role - 50), shrunk (`duos()`).
 - Panel matchups (`matchups()` in update.py, from `data/opgg_matchups_full.json`): each against the expected win rate =
@@ -114,12 +121,17 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   the icons workflow (only missing files). In CSS custom properties use root paths (`/img/...`), because relative
   url() inside a CSS variable resolves against the stylesheet folder.
 - URLs: `/mid/` is the mid page, `#katarina` selects a champion, `?patch=26.21` opens an archived patch,
-  `?show=table|chart|counter` the layout (Tiers has none). Every layout switch goes through `setMode()`, which updates the
-  address with replaceState (`syncURL()`), so a reload or a shared link shows the same thing (Marvin, 21 Nov 2026: reloading
-  after leaving the chart sent you back to it). `#board-sec` is only a jump mark for links from other pages and is removed on
+  `?show=table|chart|counter` the layout (Tiers has none), `?rank=diamond|master&region=euw|kr|na` the view (nothing for
+  Emerald+ all regions), `&vs=ezreal` the counter finder's enemy. Every layout or view switch goes through `syncURL()`
+  (replaceState), so a reload or a shared link shows the same thing (Marvin, 21 Nov 2026; view and enemy since the review of
+  6 Dec 2026). A link's view counts for that visit only: the saved `tl-view` changes only when the visitor taps rank or region.
+  Share buttons always write rank and region (`viewQ()`), plus the patch on an archive; the header share also the layout and
+  enemy. Old homepage links `/#adc` and `/#xayah` open the role page (`/adc/`, `/adc/#xayah`) on first load. `#board-sec` is only a jump mark for links from other pages and is removed on
   arrival. Back and Forward restore patch, role, champion and layout (`popstate`). Old `/#mid` links still work.
 - Patch archive: `public/data/<patch>.json` per patch and `patches.json` (newest 6). build.py always writes the
   current patch in full, so when a new patch comes in, the old file simply stays as the archive. Do not delete them.
+  On an archived patch the page header's take, date and tier chips hide (they describe the current patch) and the homepage
+  headline reads "Patch 26.22, archived" (6 Dec 2026).
   `pipeline/archive_limited.py <patch> <code>` makes a reduced Global-only archive from `data/prev/` (used for 26.21,
   because OP.GG only keeps the current and the previous patch).
 - `pipeline/data`, `pipeline/data2` : raw numbers read from the stat sites for the current patch.
@@ -293,7 +305,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
    Writing rules from Marvin: blunt, no em dashes, must not sound AI-written, explain jargon.
 5. `python3 pipeline/build.py`, then `python3 pipeline/scripts/assets.py` (favicon, apple-touch-icon, og.png and
    og-<role>.png link previews with portraits; it reads the patch from the top bar pill and the date from `updated` in patch.json). Then run `python3 pipeline/scripts/check_site.py` (serves public/ itself; JS errors and sideways scrolling at 390/1024/
-   1440 in light and dark, broken links and images, meta, empty panels, the chart can be left, share pages redirect; must
+   1440 in light and dark, broken links and images, meta, empty panels, the chart can be left, share pages redirect, search
+   opens on screen at 390/1024/1348/1500, rank/region travel with links, counter colours follow the gap; must
    print "no problems"), and still look at screenshots yourself: desktop, dark mode, the mobile sheet.
 6. Commit "Patch 26.xx" and push to main. Check https://lol-tierlist.pages.dev after a minute.
 7. Mid-patch refresh around day 8 of each patch: same collection again (bigger samples), rerun, rebuild, push.

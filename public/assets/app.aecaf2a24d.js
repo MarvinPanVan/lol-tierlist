@@ -37,17 +37,28 @@ const $=id=>document.getElementById(id);
 const fmt=v=>{if(v==null)return 'n/a';const r=Math.round(v*10)/10;return (r>0?'+':r<0?'−':'')+Math.abs(r).toFixed(1);};
 const colT=t=>{t=(t||'').replace('+','');return {Z:'--Z',S:'--S',A:'--A',B:'--B',C:'--C',D:'--D',P:'--P'}[t]||'--E';};
 const narrow=()=>matchMedia('(max-width:980px)').matches;
-let role='top',rank='e',reg='all',pick=null,q='',mode='tiers',sortK='cur',sortD=-1;
+let role='top',rank='e',reg='all',pick=null,q='',mode='tiers',sortK='cur',sortD=-1,FIRST=false;   // FIRST: the first look at an old homepage #link
 // layout in the address (?show=table|chart|counter, nothing for Tiers), so a reload or a shared link opens the same
 // layout. Tiers and Table are also remembered between visits, the chart and counter finder never (21 Nov 2026).
 const MODES=['tiers','table','chart','counter'];
 const storedMode=()=>{try{return localStorage.getItem('tl-mode')==='table'?'table':'tiers';}catch(e){return 'tiers';}};
 const urlMode=()=>{const sh=new URLSearchParams(location.search).get('show');return MODES.includes(sh)?sh:storedMode();};
 mode=urlMode();
-// write the layout into the address and drop the #board-sec jump mark, without a new history step
-const syncURL=()=>{try{const u=new URL(location.href);if(mode==='tiers')u.searchParams.delete('show');else u.searchParams.set('show',mode);if(u.hash==='#board-sec')u.hash='';if(u.href!==location.href)history.replaceState(null,'',u);}catch(e){}};
+// rank and region in the address too (?rank=diamond|master, ?region=euw|kr|na; nothing for Emerald+, all regions), so a
+// shared link shows the sender's numbers, not the friend's own saved view (review 6 Dec 2026). A link's view is used for
+// that visit only; the saved view changes only when the visitor taps rank or region themselves.
+const RKW={e:'emerald',d:'diamond',m:'master'},RKQ={emerald:'e',diamond:'d',master:'m'};
+const urlView=()=>{const sp=new URLSearchParams(location.search);if(!sp.has('rank')&&!sp.has('region'))return null;return [RKQ[sp.get('rank')]||'e',GN[sp.get('region')]?sp.get('region'):'all'];};
+// the query a shared link carries: the view always (so it never falls back to the friend's saved one), plus an old patch
+const viewQ=(full)=>{const u=new URLSearchParams();if(ARCH)u.set('patch',ARCH.patch);u.set('rank',RKW[rank]);u.set('region',reg);if(full&&mode!=='tiers')u.set('show',mode);if(full&&mode==='counter'&&CPE)u.set('vs',slug(CPE));return '?'+u.toString();};
+// write the layout and view into the address and drop the #board-sec jump mark, without a new history step
+const syncURL=()=>{try{const u=new URL(location.href);if(mode==='tiers')u.searchParams.delete('show');else u.searchParams.set('show',mode);
+  if(rank==='e'&&reg==='all'){u.searchParams.delete('rank');u.searchParams.delete('region');}else{u.searchParams.set('rank',RKW[rank]);u.searchParams.set('region',reg);}
+  if(mode==='counter'&&CPE)u.searchParams.set('vs',slug(CPE));else u.searchParams.delete('vs');
+  if(u.hash==='#board-sec')u.hash='';if(u.href!==location.href)history.replaceState(null,'',u);}catch(e){}};
 function setMode(m){mode=m;try{if(m==='tiers'||m==='table')localStorage.setItem('tl-mode',m);}catch(e){}syncURL();renderControls();renderBoard();}
 try{const s=localStorage.getItem('tl-view');if(s){const [a,b]=s.split('|');if(RN[a])rank=a;if(GN[b])reg=b;}else if(localStorage.getItem('tl-lens')==='hi')rank='d';}catch(e){}
+{const uv=urlView();if(uv)[rank,reg]=uv;}
 // every view (rank x region) is scored the same way; older limited archives only have Emerald+, all regions
 const R=()=>LIM()?'e':rank,G=()=>LIM()?'all':reg;
 const VK=(r=R(),g=G())=>g==='all'?r.toUpperCase():g+(r==='e'?'':r);          // key in d.v
@@ -136,19 +147,23 @@ function poolBan(mine){
   if(!CPD){if(!PBL){PBL=1;fetch(`${SITE}data/${META.cpf}`).then(r=>r.json()).then(j=>{CPD=CPD||j;if(mode==='tiers')renderBoard();}).catch(()=>{});}return null;}
   const rk=R()==='e'?'e':'d',D=CPD[rk],RR=(D&&D.r&&D.r[role])||{},acc={};
   for(const d of mine){const m=rk==='e'?d.mu:(d.mud||d.mu),own=m&&m.o;if(own==null)continue;
-    for(const [oi,w10,n] of (RR[d.c]||[])){const o=D.names[oi];if(mine.some(x=>x.c===o))continue;
-      const g=((100-w10/10)-own)*n/(n+400);(acc[o]=acc[o]||[]).push([g,own+g]);}}
+    for(const [oi,w10,n,cl] of (RR[d.c]||[])){const o=D.names[oi];if(mine.some(x=>x.c===o))continue;
+      const raw=(100-w10/10)-own;(acc[o]=acc[o]||[]).push([raw*n/(n+400),100-w10/10,raw,n,cl&&raw<0]);}}
+  // a ban is only suggested when the enemy clearly beats your champions more than their usual opponent does: at least 1
+  // point on average after the sample-size pull, and clear for at least one of them (review 6 Dec 2026: Kog'Maw got
+  // "ban Jhin" for half a point, only because Jhin is in a fifth of all games). Otherwise the row says there is none.
   const rows=[];
   for(const [o,a] of Object.entries(acc)){const od=(DATA[role]||[]).find(x=>x.c===o);if(!od)continue;const s=stat(od)||{pick:od.pick,ban:od.ban};
     const hurt=-a.reduce((t,[g])=>t+g,0)/mine.length;
-    if(hurt>0)rows.push({o,v:hurt*(s.pick||0)/Math.max(5,100-(s.ban||0)),wr:a.reduce((t,[,w])=>t+w,0)/a.length,pick:s.pick||0});}
+    if(hurt>=1&&a.some(x=>x[4]))rows.push({o,v:hurt*(s.pick||0)/Math.max(5,100-(s.ban||0)),wr:a.reduce((t,x)=>t+x[1],0)/a.length,gap:a.reduce((t,x)=>t+x[2],0)/a.length,n:a.reduce((t,x)=>t+x[3],0),pick:s.pick||0});}
   return rows.sort((a,b)=>b.v-a.v).slice(0,2);
 }
 function poolHTML(mine){
   const best=mine[0],cnt={},one=mine.length===1,pb=poolBan(mine);
   let t=!one?`Best of yours this patch: <b>${best.c}</b> (${tierOf(best)}, ${fmt(SV(best))}).`:'';
   if(pb&&pb.length){const b=pb[0];
-    t+=` Best ban for ${one?best.c:'them'}: <b>${b.o}</b>. ${one?`${best.c} wins`:'They win'} about ${b.wr.toFixed(0)}% against ${b.o}${one?'':' on average'}, and ${b.o} is picked in ${b.pick.toFixed(0)}% of games.${pb[1]?` Next: <b>${pb[1].o}</b>.`:''}`;}
+    t+=` Ban suggestion for ${one?best.c:'them'}: <b>${b.o}</b>. ${one?`${best.c} wins`:'They win'} ${b.wr.toFixed(1)}% against ${b.o}${one?'':' on average'}, ${Math.abs(b.gap).toFixed(1)} below ${one?'its':'their'} usual (${kfmt(b.n)} games), and ${b.o} is in ${b.pick.toFixed(0)}% of games.${pb[1]?` Next: <b>${pb[1].o}</b>.`:''}`;}
+  else if(pb)t+=` No clear ban for ${one?best.c:'them'}: no enemy in this data clearly beats ${one?'it':'them'} more than usual.`;
   else{
     for(const d of mine)for(const [c] of ctrs(d).cs)if(!mine.some(m=>m.c===c))cnt[c]=(cnt[c]||0)+1;
     const bans=Object.entries(cnt).filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,2);
@@ -215,10 +230,14 @@ function renderPanel(){if(!DATA[role])return;
   const gcell=(r,g)=>{const x=vw(d,VK(r,g)),on=r===R()&&g===G();if(!x)return `<td class="na">–</td>`;const n=d.st&&d.st[STK(r,g)];
     return `<td class="${on?'on':''}" style="--T:var(${colT(x.t)})"><button type="button" data-rk="${r}" data-rg="${g}" title="${VNM(r,g)}: ${x.t} tier, ${fmt(x.s)} ±${x.se.toFixed(1)}${n?`, ${n[0].toLocaleString('en-US')} games`:''}. Tap to show this list." aria-label="${fmt(x.s)} ${x.t}: ${VNM(r,g)}, ${x.t} tier. Show this list"><b>${fmt(x.s)}</b> <i>${x.t}</i></button></td>`;};
   const grid=`<table class="hm"><thead><tr><th></th>${RKS.map(([,n])=>`<th>${n}</th>`).join('')}</tr></thead><tbody>${RGS.map(([g,n])=>`<tr><th>${n}</th>${RKS.map(([r])=>gcell(r,g)).join('')}</tr>`).join('')}</tbody></table>`;
-  const SNM={'Mobalytics experts':'Mobalytics'};
-  const sites=Object.entries(d.sites||{}).filter(([k,v])=>v).map(([k,v])=>`<span class="site"${SNM[k]?` title="${k}"`:''}>${SNM[k]||k}<b style="--T:var(${colT(v)})">${v}</b></span>`).join('')+(d.ll?`<span class="site" title="Lolalytics, Emerald+">Lolalytics E+<b style="--T:var(${colT(d.ll)})">${d.ll}</b></span>`:'');
+  // each grade with the rank it is for, and the expert list marked as such: its letters follow popularity, not wins
+  // (review 6 Dec 2026: the row said "Diamond+" but also held Lolalytics Emerald+ and the expert list)
+  const SNM={'U.GG':['U.GG D+','U.GG, Diamond+'],'Blitz':['Blitz D+','Blitz, Diamond+'],'dpm.lol':['dpm.lol D+','dpm.lol, Diamond+'],'League of Graphs':['LoG D+','League of Graphs, Diamond+'],'Mobalytics experts':['Mobalytics experts','Mobalytics expert list: high elo, but its letters follow popularity more than win rate']};
+  const sites=Object.entries(d.sites||{}).filter(([k,v])=>v).map(([k,v])=>`<span class="site" title="${(SNM[k]||[k,k])[1]}">${(SNM[k]||[k])[0]}<b style="--T:var(${colT(v)})">${v}</b></span>`).join('')+(d.ll?`<span class="site" title="Lolalytics, Emerald+">Lolalytics E+<b style="--T:var(${colT(d.ll)})">${d.ll}</b></span>`:'');
   const tex=[pkShift(d),chance(d)&&Math.abs(d.tr)>=.05?'too small to be sure':''].filter(Boolean).join(', ');
-  const tr=d.tr==null||ARCH?'':`<p class="trend">Since ${META.prev_patch} (Global Emerald+): ${Math.abs(d.tr)<.05?'<b>no change</b>':`<b style="color:var(${d.tr>0?'--pos':'--neg'})">${d.tr>0?'↑':'↓'} ${fmt(d.tr)}</b>`}${tex?`, ${tex}`:''}</p>`;
+  // this patch's games against last patch's, both on their own: a different number from the chart's published scores,
+  // which for a champion Riot didn't change also lean on last patch, so it gets its own label (review 6 Dec 2026)
+  const tr=d.tr==null||ARCH?'':`<p class="trend">This patch's games vs ${META.prev_patch}'s (Global Emerald+): ${Math.floor(d.tr*10+.5)===0?'<b>no change</b>':`<b style="color:var(${d.tr>0?'--pos':'--neg'})">${d.tr>0?'↑':'↓'} ${fmt(d.tr)}</b>`}${tex?`, ${tex}`:''}.</p>`;
   const tt=t=>t?`<span class="tg sm" style="--T:var(${colT(t)})">${t}</span>`:'';
   const BD=buildHTML(d),MU=ctrHTML(d)+duoHTML(d),TABS=[['ov','Overview'],...(BD?[['bd','Build']]:[]),...(MU?[['mu','Matchups']]:[])];
   const PT=TABS.some(t=>t[0]===PTAB)?PTAB:'ov';
@@ -231,7 +250,7 @@ function renderPanel(){if(!DATA[role])return;
   ${lim?`<p class="cap">Older patches keep Global Emerald+ only.</p>`:`<p class="cap gcap">Every rank and region <span class="mu">tap one to show that list</span></p>${grid}`}
   ${histHTML(d,tr)||tr}${d.ch&&!ARCH?`<p class="nx ${d.ch[0]}">${CHW[d.ch[0]]||'Changed'} in ${META.patch}: ${d.ch[1]}.${nlink(META.patch,d.c)}</p>`:''}${d.it&&!ARCH?d.it.map(([n,k,t])=>`<p class="nx ${k}">${n}, one of its core items, ${ITW[k]||'changed'} in ${META.patch}: ${t}.${nlink(META.patch,n,1)}</p>`).join(''):''}${d.nx?`<p class="nx ${d.nx}">${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch}: ${d.nxt}.${nlink(NX().patch,d.c)}</p>`:''}
   ${glHTML(d)}
-  ${sites?`<div class="sites"><span class="sl">Other sites, Diamond+</span>${sites}</div>`:''}</div>
+  ${sites?`<div class="sites"><span class="sl">Other sites' letters</span>${sites}</div>`:''}</div>
   ${BD?`<div class="ptab" data-pt="bd"${PT==='bd'?'':' hidden'}>${BD}</div>`:''}
   ${MU?`<div class="ptab" data-pt="mu"${PT==='mu'?'':' hidden'}>${MU}<p class="bnote pkey">Expected = what ${d.c} usually wins against an opponent (or with a partner) that strong in general, so the lists show the matchup itself, not just who is strong this patch. <b class="dk pos">Green</b> / <b class="dk neg">red</b> = clearly above / below that, <b class="lowdemo">grey</b> = could be luck. ${CMIN}+ games.</p></div>`:''}</div>`;
   const key=role+'|'+d.c+'|'+(ARCH?ARCH.patch:''),P0=$('panel');
@@ -257,11 +276,16 @@ function histHTML(d,tr=''){
   const X=i=>L+i/(P.length-1)*(W-L-R),Y=x=>T+(hi-x)/(hi-lo)*(H-T-B);
   let path='';v.forEach((x,i)=>{if(x==null)return;path+=(path&&v[i-1]!=null?'L':'M')+X(i).toFixed(1)+' '+Y(x).toFixed(1);});
   const li=v.length-1-[...v].reverse().findIndex(x=>x!=null),fi=v.findIndex(x=>x!=null);
-  return `<p class="cap">Global Emerald+ by patch${tr?' · '+tr.replace(/<\/?p[^>]*>/g,'').replace(/^Since [^:]*: /,'since '+META.prev_patch+' '):''}</p><svg class="hist" viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.c} by patch: ${v.map((x,i)=>P[i]+' '+(x==null?'no data':fmt(x))).join(', ')}">
+  // when the published score and this patch's own games point different ways, say why
+  // (the chart's last-patch dot is what the site showed then, from a mid-patch read; the comparison uses that patch's
+  // full games, and an unchanged champion's score also counts them)
+  const st=li>0&&v[li-1]!=null?v[li]-v[li-1]:null,odd=tr&&st!=null&&d.tr!=null&&Math.floor(st*10+.5)!==0&&Math.floor(d.tr*10+.5)!==0&&(st>0)!==(d.tr>0)&&(Math.abs(st)>=.25||!chance(d));   // small moves both ways are noise: no extra note
+  const tr2=odd?tr.replace('.</p>',`. The chart still went ${st>0?'up':'down'}: its ${P[li-1]} dot is what the site showed then, from fewer games${d.ch?'':`, and since Riot didn't change ${d.c}, its score now also counts ${META.prev_patch}'s games`}.</p>`):tr;
+  return `<p class="cap">Score shown each patch, Global Emerald+</p><svg class="hist" viewBox="0 0 ${W} ${H}" role="img" aria-label="${d.c} by patch: ${v.map((x,i)=>P[i]+' '+(x==null?'no data':fmt(x))).join(', ')}">
   <line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" class="z"/>
   <path d="${path}" class="ln"/>${v.map((x,i)=>x==null?'':`<circle cx="${X(i)}" cy="${Y(x)}" r="${i===li?4:2.6}" class="${x>=0?'p':'n'}"><title>${P[i]}: ${fmt(x)}</title></circle>`).join('')}
   <text x="${X(li)+8}" y="${Y(v[li])+4}" class="lv">${fmt(v[li])}</text>
-  <text x="${X(fi)}" y="${H-4}" class="pt">${P[fi]}</text><text x="${X(li)}" y="${H-4}" class="pt" text-anchor="end">${P[li]}</text></svg>`;
+  <text x="${X(fi)}" y="${H-4}" class="pt">${P[fi]}</text><text x="${X(li)}" y="${H-4}" class="pt" text-anchor="end">${P[li]}</text></svg>${tr2}`;
 }
 // tier lines in units of the role's spread in this view (update.py TIER_Z); archived patches used fixed lines
 const cutT=v=>{const sd=((META.spread||{})[role]||{})[VK()];if(!sd)return v>=1.15?'S':v>=.6?'A':v>=.15?'B':v>=-.45?'C':'D';const z=v/sd;return z>=1.25?'S':z>=.45?'A':z>=0?'B':z>=-.6?'C':'D';},TRANK={S:4,A:3,B:2,C:1,D:0};
@@ -274,7 +298,7 @@ const BDG={buff:'<path d="M5 1.5 9 8H1z"/>',nerf:'<path d="M1 2h8L5 8.5z"/>',tra
 const badge=(k,t,lab)=>`<span class="bdg ${k}" title="${t}"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG[k]}</svg><span class="sr">${lab}</span></span>`;
 // next-patch change and "trap" sit as small marks on the portrait corner, so names stay on one line
 const nxTag=(d,cl='')=>`<span class="nxp ${d.nx}${cl}" title="${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch} (${NX().date})${d.nxt?': '+d.nxt:''}"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG[d.nx]}</svg>${NX().patch}<span class="sr"> ${d.nx} coming</span></span>`;
-const badges=d=>(d.nx&&NX().patch?nxTag(d):'')+(isTrap(d)?badge('trap','Trap: picked a lot, still losing','trap'):'');
+const badges=d=>(d.nx&&NX().patch?nxTag(d):'')+(isTrap(d)?badge('trap','Popular but losing: in 5%+ of games and still below the role average','popular but losing'):'');
 const nxFlag=d=>`<span class="flag ${d.nx}" title="${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch} (${NX().date})${d.nxt?': '+d.nxt:''}">${d.nx} soon</span>`;
 // links to the patch notes page when it has the champion or item
 const nlink=(p,c,item)=>((META.notes||{})[p]||[]).includes(c)?` <a class="nxa" href="${SITE}patch/${p}/${item?'i-':''}${slug(c)}/">All numbers</a>`:'';   // the change's own page: its address is the link to share
@@ -283,7 +307,7 @@ const ITW={buff:'buffed',nerf:'nerfed'};
 const itLine=d=>d.it?`Core item ${ITW[d.it[0][1]]||'changed'}: ${d.it.map(x=>x[0]).join(', ')}`:'';
 const pkShift=d=>{if(d.pk0==null||!d.pick)return '';const r=d.pick/d.pk0;return (r>=1.5||r<=1/1.5)&&Math.max(d.pick,d.pk0)>=1?`pick rate ${d.pk0.toFixed(1)}% → ${d.pick.toFixed(1)}%`:'';};
 const chance=d=>d.trz!=null&&Math.abs(d.trz)<1.64;
-function share(c){const url=c?champURL(c):PAGE==='home'?SITE:SITE+role+'/',title=c?`${c} ${ROLES.find(r=>r[0]===role)[1]}, patch ${META.patch} | LoL Tier List`:document.title;
+function share(c){const url=(c?champURL(c)+viewQ():(PAGE==='home'?SITE:SITE+role+'/')+viewQ(true)),title=c?`${c} ${ROLES.find(r=>r[0]===role)[1]}, patch ${META.patch} | LoL Tier List`:document.title;
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title,url}).catch(()=>{});return;}
   const done=()=>{const t=document.createElement('div');t.className='toast';t.textContent='Link copied';document.body.appendChild(t);setTimeout(()=>t.remove(),1800);};
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(done).catch(()=>{prompt('Copy this link',url);});}
@@ -380,12 +404,17 @@ function renderCounter(){
   const grid=`<div class="cpg" id="cpg">${list.map(d=>`<button type="button" class="cpe${d.c===CPE?' on':''}" data-cpe="${d.c}" data-n="${d.c.toLowerCase()}" aria-pressed="${d.c===CPE}">${pic(d.c)}<span>${d.c}</span></button>`).join('')}</div>`;
   let res='';
   if(CPE){const rows=((D.r||{})[role]||{})[CPE]||[];
-    const item=([i,wr,n,cl])=>{const c=D.names[i],d=list.find(x=>x.c===c),tt=d?tierOf(d):null,w=wr/10;
-      return `<button type="button" class="cpr${isMine(c)?' mine':''}" data-c="${c}" title="${c} wins ${w.toFixed(1)}% of ${n.toLocaleString('en-US')} games against ${CPE}${cl?'':', too few to be sure it differs'}">${pic(c)}<span class="cpn">${isMine(c)?'<span class="mst">★</span>':''}${c}${tt?`<span class="tg sm" style="--T:var(${colT(tt)})">${tt}</span>`:''}</span><span class="cpgm">${kfmt(n)} games</span><span class="cpw${cl?(w>=50?' good':' bad'):' lowdemo'}">${w.toFixed(1)}%</span></button>`;};
+    // the raw game win rate stays neutral; the colour sits on the gap to what an average opponent wins against the enemy,
+    // the same line the order uses (review 6 Dec 2026: Jinx 51.3% into Ezreal was green although 1.8 below that line)
+    const base=((D.b||{})[role]||{})[CPE],bw=base==null?null:base/10;
+    const item=([i,wr,n,cl])=>{const c=D.names[i],d=list.find(x=>x.c===c),tt=d?tierOf(d):null,w=wr/10,gp=bw==null?null:w-bw;
+      return `<button type="button" class="cpr${isMine(c)?' mine':''}" data-c="${c}" title="${c} wins ${w.toFixed(1)}% of ${n.toLocaleString('en-US')} games against ${CPE}${bw==null?'':`; an average ${RN} wins ${bw.toFixed(1)}%`}${cl?'':'. Too few games to be sure it differs'}">${pic(c)}<span class="cpn">${isMine(c)?'<span class="mst">★</span>':''}${c}${tt?`<span class="tg sm" style="--T:var(${colT(tt)})">${tt}</span>`:''}</span><span class="cpgm">${kfmt(n)} games</span><span class="cpw">${w.toFixed(1)}%</span>${gp==null?'':`<span class="cpd ${cl?(gp>=0?'up':'dn'):'lowdemo'}">${gp>=0?'+':'−'}${Math.abs(gp).toFixed(1)} vs avg</span>`}</button>`;};
+    // starred champions with under 150 games into this enemy stay in their group, marked, instead of vanishing
+    const few=(DATA[role]||[]).filter(d=>isMine(d.c)&&d.c!==CPE&&!rows.some(r=>D.names[r[0]]===d.c)).map(d=>`<button type="button" class="cpr mine" data-c="${d.c}" title="Fewer than 150 games of ${d.c} against ${CPE} in this data">${pic(d.c)}<span class="cpn"><span class="mst">★</span>${d.c}${tierOf(d)?`<span class="tg sm" style="--T:var(${colT(tierOf(d))})">${tierOf(d)}</span>`:''}</span><span class="cpgm">under 150 games</span><span class="cpw lowdemo">–</span></button>`);
     const mine=rows.filter(r=>isMine(D.names[r[0]])),shown=CPall?rows:rows.slice(0,matchMedia('(min-width:981px)').matches?24:12);
-    res=`<div class="cph"><div class="cpsel">${pic(CPE)}<div><h3>Best picks into ${CPE}</h3><p class="cap">${RN}, OP.GG ${rk==='e'?'Emerald+':'Diamond+'}: win rate against ${CPE} in lane. Ranked with the number of games in mind, so 52% over 2,000 games beats 55% over 250.</p></div><button type="button" class="cpchg" id="cpchange">Change enemy</button></div></div>`
-      +(mine.length?`<p class="mlab">Your champions</p><div class="cpl">${mine.map(item).join('')}</div><p class="mlab">Everyone</p>`:'')
-      +(rows.length?`<div class="cpl">${shown.map(item).join('')}</div>${rows.length>shown.length||CPall?`<button type="button" class="xmore" id="cpmore" aria-expanded="${CPall}">${CPall?'Show fewer':`Show all ${rows.length}`}</button>`:''}<p class="bnote"><b class="lowdemo">Grey</b> = too few games to be sure it differs from an average pick. Only matchups with 150+ games. Tap a champion for its build and more.</p>`:`<p class="empty">No matchup against ${CPE} has 150+ games yet.</p>`);}
+    res=`<div class="cph"><div class="cpsel">${pic(CPE)}<div><h3>Best picks into ${CPE}</h3><p class="cap">${RN}, OP.GG ${rk==='e'?'Emerald+':'Diamond+'}: game win rate when facing ${CPE} in lane${bw==null?'':`. An average ${RN} wins ${bw.toFixed(1)}% against ${CPE}; "vs avg" is each pick's gap to that`}. Sorted by that gap with the number of games in mind, so a small gap over 2,000 games can beat a big one over 250.</p></div><button type="button" class="cpchg" id="cpchange">Change enemy</button></div></div>`
+      +(mine.length||few.length?`<p class="mlab">Your champions</p><div class="cpl">${mine.map(item).join('')}${few.join('')}</div><p class="mlab">Everyone</p>`:'')
+      +(rows.length?`<div class="cpl">${shown.map(item).join('')}</div>${rows.length>shown.length||CPall?`<button type="button" class="xmore" id="cpmore" aria-expanded="${CPall}">${CPall?'Show fewer':`Show all ${rows.length}`}</button>`:''}<p class="bnote"><b class="dk pos">Green</b> / <b class="dk neg">red</b> = clearly above / below an average ${RN} against ${CPE}, <b class="lowdemo">grey</b> = too few games to be sure. Only matchups with 150+ games. Tap a champion for its build and more.${MINE.length?'':' Star your champions and they show up here first.'}</p>`:`<p class="empty">No matchup against ${CPE} has 150+ games yet.</p>`);}
   $('board').innerHTML=`<div class="cp"><button type="button" class="cpback" data-mode="tiers">← Back to the tier list</button>${CPE?`<div id="cpres">${res}</div>`:`<div class="cph"><h3>Counter pick</h3><p class="cap">Tap the enemy ${RN} laner to see who wins most against them. Most played first.</p></div><input type="search" class="cpq" id="cpq" placeholder="Find the enemy champion" autocomplete="off">${grid}`}</div>`;
 }
 document.addEventListener('input',e=>{if(e.target.id!=='cpq')return;const v=e.target.value.trim().toLowerCase();document.querySelectorAll('#cpg .cpe').forEach(b=>{b.hidden=!!v&&!b.dataset.n.includes(v);});});
@@ -489,7 +518,7 @@ function render(){
 }
 function select(c,open){pick=c;try{history.replaceState(null,'',location.pathname+location.search+'#'+slug(c));}catch(e){}document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===pick));document.querySelectorAll('.tv tbody tr').forEach(r=>r.classList.toggle('on',r.dataset.c===pick));renderPanel();drawMap();if(open)openPanel(true);}
 function toggleGuide(o){const g=$('guide');o=o??g.hidden;g.hidden=!o;$('gbtn').setAttribute('aria-expanded',o);}
-function setView(r,g){if(LIM())return;rank=r||rank;reg=g||reg;try{localStorage.setItem('tl-view',rank+'|'+reg);}catch(e){}if(sortK.startsWith('r_'))sortK='cur';flipRender(render);}
+function setView(r,g){if(LIM())return;rank=r||rank;reg=g||reg;try{localStorage.setItem('tl-view',rank+'|'+reg);}catch(e){}if(sortK.startsWith('r_'))sortK='cur';syncURL();flipRender(render);}
 function search(){
   q=$('q').value.trim().toLowerCase();
   if(q&&!ARCH&&CUR._meta.part)ensureFull().then(()=>{if($('q').value.trim())search();});
@@ -514,10 +543,10 @@ document.addEventListener('click',e=>{
   if(r){navRole(r.dataset.r);return;}
   if(t.closest('[data-go]')){e.preventDefault();if(mode==='chart'||mode==='counter')setMode('tiers');toBoard();return;}
   if(t.closest('#gbtn')){toggleGuide();return;}
-  {const ce=t.closest('[data-cpe]');if(ce){CPE=ce.dataset.cpe;CPall=false;renderCounter();const r_=$('cpres');if(r_)r_.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});return;}}
+  {const ce=t.closest('[data-cpe]');if(ce){CPE=ce.dataset.cpe;CPall=false;select(CPE,false);syncURL();renderCounter();const r_=$('cpres');if(r_)r_.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});return;}}
   if(t.closest('#cpmore')){CPall=!CPall;renderCounter();return;}
   {const cg=t.closest('[data-cpgo]');if(cg){CPE=cg.dataset.cpgo;CPall=false;setMode('counter');if(narrow())openPanel(false);toBoard();return;}}
-  if(t.closest('#cpchange')){CPE='';renderCounter();return;}
+  if(t.closest('#cpchange')){CPE='';syncURL();renderCounter();return;}
   if(t.closest('#nxmore')){const x=$('next'),all=!x.classList.contains('all'),b=$('nxmore');x.classList.toggle('all',all);b.setAttribute('aria-expanded',all);b.textContent=all?'Show fewer':`Show all ${b.dataset.n}`;return;}
   if(t.closest('#xmore')){const x=$('xs'),all=!x.classList.contains('all');x.classList.toggle('all',all);$('xmore').setAttribute('aria-expanded',all);$('xmore').textContent=all?'Show fewer':`Show all ${$('xmore').dataset.n||x.children.length+3}`;return;}
   if(vr&&!vr.disabled){setView(vr.dataset.rk,vr.dataset.rg);return;}
@@ -533,6 +562,8 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(DOC)return;if(e.key==='/'&&document.activeElement!==$('q')&&!/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus();return;}if(e.key==='Escape'){openPanel(false);$('res').style.display='none';toggleGuide(false);}});
 if(!DOC){$('patchsel').addEventListener('change',e=>setPatch(e.target.value));
 $('q').addEventListener('input',search);
+// open the search field toward the side with room (see .search.sl)
+$('q').addEventListener('focus',()=>{const s=$('q').closest('.search');if(s)s.classList.toggle('sl',s.getBoundingClientRect().right<360);});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){const b=$('res').querySelector('[data-jr]');if(b)b.click();}});}
 async function loadPatches(){try{const r=await fetch(SITE+'data/patches.json',{cache:'no-cache'});const j=await r.json();
   $('patchsel').innerHTML=j.patches.map(p=>`<option value="${p.patch===META.patch?'':p.patch}">Patch ${p.patch}</option>`).join('');
@@ -542,6 +573,7 @@ async function setPatch(p){
   $('patchsel').value=ARCH?ARCH.patch:'';
   const u=new URL(location.href);if(ARCH)u.searchParams.set('patch',ARCH.patch);else u.searchParams.delete('patch');try{history.replaceState(null,'',u);}catch(e){}
   document.body.classList.toggle('archived',!!ARCH);setLegend();
+  {const h1=document.querySelector('.head.home h1');if(h1){if(!h1.dataset.cur)h1.dataset.cur=h1.textContent;h1.textContent=ARCH?`Patch ${ARCH.patch}, archived`:h1.dataset.cur;}}
   $('arch').hidden=!ARCH;
   if(ARCH)$('arch').innerHTML=`<span>You're looking at <b>patch ${ARCH.patch}</b>${ARCH.kind==='limited'?' (Global Emerald+ only, older patches keep less data)':''}.</span><button type="button" data-patch="">Back to ${META.patch}</button>`;
   if(!DATA[role].some(d=>d.c===pick))pick=null;
@@ -555,12 +587,15 @@ function navRole(r,champ){
   role=r;pick=champ||null;
   if(PAGE==='home'){try{history.replaceState(null,'',SITE+location.search+'#'+(champ?slug(champ):r));}catch(e){}render();return;}
   const url=SITE+r+'/'+location.search+(champ?'#'+slug(champ):'');try{history.pushState(null,'',url);}catch(e){try{history.replaceState(null,'','#'+(champ?slug(champ):r));}catch(e2){}}render();}
-function fromURL(){mode=urlMode();const h=location.hash.slice(1);role=roleFromPath()||(isRole(h)?h:null)||role;if(!DATA[role]){ensureFull().then(()=>{if(DATA[role])fromURL();});return;}
+function fromURL(){mode=urlMode();{const uv=urlView();if(uv)[rank,reg]=uv;}const h=location.hash.slice(1);role=roleFromPath()||(isRole(h)?h:null)||role;if(!DATA[role]){ensureFull().then(()=>{if(DATA[role])fromURL();});return;}
   let c=champFromHash();
   // homepage: a #champion link can belong to another role than the one remembered; look it up once every role is loaded
   if(!c&&PAGE==='home'&&h&&!isRole(h)){
     if(CUR._meta.part&&!ARCH){ensureFull().then(()=>{if(!CUR._meta.part)fromURL();else render();});return;}
     const want=decodeURIComponent(h).toLowerCase(),r=ROLES.map(([k])=>k).find(k=>(DATA[k]||[]).some(x=>slug(x.c)===want));if(r){role=r;c=champFromHash();}}
+  if(FIRST&&PAGE==='home'&&c&&!ARCH){FIRST=false;location.replace(SITE+role+'/'+location.search+'#'+slug(c));return;}
+  FIRST=false;
+  {const vs=new URLSearchParams(location.search).get('vs'),e=vs&&(DATA[role]||[]).find(x=>slug(x.c)===vs);CPE=mode==='counter'&&e?e.c:(mode==='counter'?CPE:'');}
   pick=c||(PAGE==='champ'&&INIT_CHAMP?INIT_CHAMP:pick);
   render();}
 // Back and Forward: restore that address's patch first (an archive and the current patch can sit in the same history), then role, champion and layout
@@ -608,9 +643,12 @@ function setLegend(){$('legend').innerHTML=`<span class="k" title="Few games, so
 role=INIT_ROLE;
 // the homepage always opens like a first visit (Top); #adc in the address picks a role. Drop the old remembered role.
 try{localStorage.removeItem('tl-role');}catch(e){}
-fromURL();
+// an old /#adc or /#xayah link opens the role's own page instead of the homepage story (review 6 Dec 2026)
+FIRST=PAGE==='home'&&location.hash.length>1&&location.hash!=='#board-sec';
+if(FIRST&&isRole(location.hash.slice(1))){FIRST=false;location.replace(SITE+location.hash.slice(1)+'/'+location.search);}
+else{fromURL();
 if(location.hash==='#board-sec')$('board-sec').scrollIntoView();
-syncURL();
+syncURL();}
 sinceVisit();
 loadPatches();
 setTimeout(()=>('requestIdleCallback' in window?requestIdleCallback:setTimeout)(()=>ensureFull()),1500);
