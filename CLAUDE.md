@@ -131,6 +131,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   Strongest picks (every Z and S, grouped under one Z and one S letter, each chip = portrait, name, role, score), Best bans across roles (per champion: score x pick summed over its roles
   with a positive score, divided by 100 - ban of its most-picked role), Popular but losing, Moved most and Changing next
   patch (deduplicated, first six with a "Show all" button). Role pages show the same cards for their role only (`renderSide` does both).
+  On role pages a role tab, search hit or card for another role loads that role's real page (`navRole`), keeping the layout
+  and rank/region but not the counter enemy; only the homepage switches roles in place (6 Dec 2026: /mid/ showed Top's header).
   Role page head (Marvin, 6 Dec 2026, he preferred the homepage's head): title, the four points, and the role's top three
   (Z, then S, filled with A; `role_top3()` in build.py) as the same art cards as the homepage, Emerald+ all regions.
   Layouts: Tiers, Table and Chart (pick rate vs score; the nav link "Pick vs win" opens it). On desktop champion page
