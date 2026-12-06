@@ -134,11 +134,96 @@
  "headline": "Kog'Maw, Annie and Ekko lead patch 26.23",
  "lede": "<b>36 of the 65</b> most-picked champions (5% or more of their role's games) win less than half of them. Read nine days into the patch, <b>about 1.7 million Emerald+ games</b> on OP.GG plus four more stat sites at Diamond+, corrected for small samples and one-tricks.",
  "takes": {
-  "top": "Singed is the only outlier, at +1.9. Kayle has the same score but is weaker in Korea, so she stays S, and Kled dropped to A. No top laner is an outlier in Diamond+ or Master+: Singed, Darius, Camille and Kayle are the S picks in Diamond+, Fiora, Gangplank, Camille and Urgot in Master+. K'Sante got buffed and gained the most since last patch, but at -3.0 he still loses more than any common top laner, and Jayce and Yone are picked a lot and lose too.",
-  "jungle": "Lillia, Zyra and Rek'Sai lead Emerald+ at +1.9, with Wukong the other S pick, and no jungler is an outlier there. Zyra leads Diamond+, and Zyra, Rek'Sai and Nidalee are the outliers in Master+. Master Yi dropped the most after his nerf, and Lee Sin (13% of games) and Qiyana still lose.",
-  "mid": "Annie and Ekko are the outliers, with Vex just behind at +2.0. Annie is the outlier in Diamond+ and Master+ too, at +2.7 in Master+. Most of this patch's changes hit mid: Mel, Galio and Annie gained the most since last patch, LeBlanc and Syndra dropped, and Viktor, Akali and Syndra are each in about 8% of games and lose.",
-  "adc": "Kog'Maw is the outlier at every rank, at +2.7 in Emerald+, and Nilah is the only other S there, in under 1% of games. Yasuo is S in Diamond+ and Master+. Ezreal got buffed and went from 15% to 19% pick, and he still has the worst score of any popular ADC.",
-  "support": "No support is an outlier. Taric, Rell, Zilean and Sona are the S picks in Emerald+, with Braum and Leona right behind, so pick what fits your bot laner. Rell leads Diamond+ and Master+. Yuumi, Karma and Lux are popular and lose, and Bard is still in D after his Q buff."
+  "top": [
+   [
+    "Best",
+    "Singed is the only outlier (Z), at +1.9. Kayle has the same score but is weaker in Korea, so she stays S. Kled dropped to A."
+   ],
+   [
+    "Higher ranks",
+    "No top laner is an outlier in Diamond+ or Master+. S picks: Singed, Darius, Camille and Kayle in Diamond+, Fiora, Gangplank, Camille and Urgot in Master+."
+   ],
+   [
+    "This patch",
+    "K'Sante got buffed and gained the most since last patch, but at −3.0 he still loses more than any common top laner."
+   ],
+   [
+    "Popular but losing",
+    "Jayce and Yone."
+   ]
+  ],
+  "jungle": [
+   [
+    "Best",
+    "Lillia, Zyra and Rek'Sai at +1.9 and Wukong at +1.8, all S. No outlier in Emerald+."
+   ],
+   [
+    "Higher ranks",
+    "Zyra leads Diamond+. In Master+, Zyra, Rek'Sai and Nidalee are outliers."
+   ],
+   [
+    "This patch",
+    "Master Yi dropped the most after his nerf."
+   ],
+   [
+    "Popular but losing",
+    "Lee Sin (13% of games) and Qiyana."
+   ]
+  ],
+  "mid": [
+   [
+    "Best",
+    "Annie (+2.4) and Ekko (+2.3) are the outliers, the only role with two. Vex is just behind at +2.0."
+   ],
+   [
+    "Higher ranks",
+    "Annie is the outlier in Diamond+ and Master+ too, at +2.7 in Master+."
+   ],
+   [
+    "This patch",
+    "Most changes hit mid. Mel, Galio and Annie gained the most, LeBlanc and Syndra dropped."
+   ],
+   [
+    "Popular but losing",
+    "Viktor, Akali and Syndra, each in about 8% of games."
+   ]
+  ],
+  "adc": [
+   [
+    "Best",
+    "Kog'Maw is the outlier at every rank, at +2.7 in Emerald+. Nilah is the only other S, but in under 1% of games."
+   ],
+   [
+    "Higher ranks",
+    "Yasuo is S in Diamond+ and Master+."
+   ],
+   [
+    "This patch",
+    "Ezreal got buffed and went from 15% to 19% pick."
+   ],
+   [
+    "Popular but losing",
+    "Ezreal still has the worst score of any popular ADC (−3.0)."
+   ]
+  ],
+  "support": [
+   [
+    "Best",
+    "No outlier. Taric, Rell, Zilean and Sona are S, with Braum and Leona right behind, so pick what fits your bot laner."
+   ],
+   [
+    "Higher ranks",
+    "Rell leads Diamond+ and Master+."
+   ],
+   [
+    "This patch",
+    "Bard is still in D after his Q buff."
+   ],
+   [
+    "Popular but losing",
+    "Yuumi, Karma and Lux."
+   ]
+  ]
  },
  "changes": {
   "Annie": [

@@ -134,9 +134,13 @@ SHARE = '<button type="button" class="ext" data-share="">Share</button>'
 SHARE_ICO = '<button type="button" class="ext ico hico" data-share="" aria-label="Share this page" title="Share"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v10M6 7l4-4 4 4M4 12v4h12v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
 def head_role(r):
     return (f'<header class="band head" style="--R:var(--R{r})"><div class="wrap"><div class="rh"><div class="rt"><span class="ri">{RICON[r]}</span>'
-            f'<div><h1>{RNAME[r]} tier list {SHARE_ICO}</h1>{dline()}</div></div><p class="take">{E(P.get("takes", {}).get(r, ""))}</p></div></div></header>')
+            f'<div><h1>{RNAME[r]} tier list {SHARE_ICO}</h1>{dline()}</div></div>{take_html(P.get("takes", {}).get(r, ""))}</div></div></header>')
 def strongest(vk='E'):   # every Z and S pick across roles, Z first, then by score (same order as the site's "Strongest picks" card)
     return sorted([(r, e) for r, _, _ in ROLES for e in D[r] if vk in e['v'] and e['v'][vk][2] in ('Z', 'S') and not (e['v'][vk][3:] or [0])[0]], key=lambda x: (TR[x[1]['v'][vk][2]], -x[1]['v'][vk][0]))
+def take_html(tk):   # a role's take: short labelled points (Marvin, 6 Dec 2026: one long paragraph of numbers got skipped)
+    if isinstance(tk, list):
+        return '<ul class="take tk">' + ''.join(f'<li><b>{E(lab)}</b> {E(txt)}</li>' for lab, txt in tk) + '</ul>'
+    return f'<p class="take">{E(tk)}</p>'
 def head_home(root):
     # the patch story: fixed for the patch (Emerald+, all regions). Everything under the control bar follows the visitor's rank and region.
     strong = strongest()
