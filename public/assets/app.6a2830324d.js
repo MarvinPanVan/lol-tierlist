@@ -53,7 +53,10 @@ const urlView=()=>{const sp=new URLSearchParams(location.search);if(!sp.has('ran
 const viewQ=(full)=>{const u=new URLSearchParams();if(ARCH)u.set('patch',ARCH.patch);u.set('rank',RKW[rank]);u.set('region',reg);if(full&&mode!=='tiers')u.set('show',mode);if(full&&mode==='counter'&&CPE)u.set('vs',slug(CPE));return '?'+u.toString();};
 // write the layout and view into the address and drop the #board-sec jump mark, without a new history step
 const syncURL=()=>{try{const u=new URL(location.href);if(mode==='tiers')u.searchParams.delete('show');else u.searchParams.set('show',mode);
-  if(rank==='e'&&reg==='all'){u.searchParams.delete('rank');u.searchParams.delete('region');}else{u.searchParams.set('rank',RKW[rank]);u.searchParams.set('region',reg);}
+  // the view stays in the address unless it is the default one and also the visitor's own saved one, so a link's view
+  // survives a reload even when it is Emerald+ all regions and the visitor normally uses another
+  let sv='e|all';try{sv=localStorage.getItem('tl-view')||'e|all';}catch(e){}
+  if(rank==='e'&&reg==='all'&&sv==='e|all'){u.searchParams.delete('rank');u.searchParams.delete('region');}else{u.searchParams.set('rank',RKW[rank]);u.searchParams.set('region',reg);}
   if(mode==='counter'&&CPE)u.searchParams.set('vs',slug(CPE));else u.searchParams.delete('vs');
   if(u.hash==='#board-sec')u.hash='';if(u.href!==location.href)history.replaceState(null,'',u);}catch(e){}};
 function setMode(m){mode=m;try{if(m==='tiers'||m==='table')localStorage.setItem('tl-mode',m);}catch(e){}syncURL();renderControls();renderBoard();}
@@ -431,12 +434,14 @@ function renderCounter(){
     // the raw game win rate stays neutral; the colour sits on the gap to what an average opponent wins against the enemy,
     // the same line the order uses (review 6 Dec 2026: Jinx 51.3% into Ezreal was green although 1.8 below that line)
     const base=((D.b||{})[role]||{})[CPE],bw=base==null?null:base/10;
+    // which data the rows are: Global Emerald+ or Diamond+, and a plain "not <view>" when the list above shows another view
+    const dsn='Global '+(rk==='e'?'Emerald+':'Diamond+')+' matchups',cpds=(R()===rk&&G()==='all')?dsn:`${dsn}, not ${VNM()}`;
     const item=([i,wr,n,cl])=>{const c=D.names[i],d=list.find(x=>x.c===c),tt=d?tierOf(d):null,w=wr/10,gp=bw==null?null:w-bw;
       return `<button type="button" class="cpr${isMine(c)?' mine':''}" data-c="${c}" title="${c} wins ${w.toFixed(1)}% of ${n.toLocaleString('en-US')} games against ${CPE}${bw==null?'':`; an average ${RN} wins ${bw.toFixed(1)}%`}${cl?'':'. Too few games to be sure it differs'}">${pic(c)}<span class="cpn">${isMine(c)?'<span class="mst">★</span>':''}${c}${tt?`<span class="tg sm" style="--T:var(${colT(tt)})">${tt}</span>`:''}</span><span class="cpgm">${kfmt(n)} games</span><span class="cpw">${w.toFixed(1)}%</span>${gp==null?'':`<span class="cpd ${cl?(gp>=0?'up':'dn'):'lowdemo'}">${gp>=0?'+':'−'}${Math.abs(gp).toFixed(1)} vs avg</span>`}</button>`;};
     // starred champions with under 150 games into this enemy stay in their group, marked, instead of vanishing
     const few=(DATA[role]||[]).filter(d=>isMine(d.c)&&d.c!==CPE&&!rows.some(r=>D.names[r[0]]===d.c)).map(d=>`<button type="button" class="cpr mine" data-c="${d.c}" title="Fewer than 150 games of ${d.c} against ${CPE} in this data">${pic(d.c)}<span class="cpn"><span class="mst">★</span>${d.c}${tierOf(d)?`<span class="tg sm" style="--T:var(${colT(tierOf(d))})">${tierOf(d)}</span>`:''}</span><span class="cpgm">under 150 games</span><span class="cpw lowdemo">–</span></button>`);
     const mine=rows.filter(r=>isMine(D.names[r[0]])),shown=CPall?rows:rows.slice(0,matchMedia('(min-width:981px)').matches?24:12);
-    res=`<div class="cph"><div class="cpsel">${pic(CPE)}<div><h3>Best picks into ${CPE}</h3><p class="cap">${RN}, OP.GG ${rk==='e'?'Emerald+':'Diamond+'}: game win rate when facing ${CPE} in lane${bw==null?'':`. An average ${RN} wins ${bw.toFixed(1)}% against ${CPE}; "vs avg" is each pick's gap to that`}. Sorted by that gap with the number of games in mind, so a small gap over 2,000 games can beat a big one over 250.</p></div><button type="button" class="cpchg" id="cpchange">Change enemy</button></div></div>`
+    res=`<div class="cph"><div class="cpsel">${pic(CPE)}<div><h3>Best picks into ${CPE} <span class="cpds" title="OP.GG keeps full matchup lists for Global Emerald+ and Diamond+ only, so Master+ and single regions use the nearest of those">${cpds}</span></h3><p class="cap">${RN}: game win rate when facing ${CPE} in lane${bw==null?'':`. An average ${RN} wins ${bw.toFixed(1)}% against ${CPE}; "vs avg" is each pick's gap to that`}. Sorted by that gap with the number of games in mind, so a small gap over 2,000 games can beat a big one over 250.</p></div><button type="button" class="cpchg" id="cpchange">Change enemy</button></div></div>`
       +(mine.length||few.length?`<p class="mlab">Your champions</p><div class="cpl">${mine.map(item).join('')}${few.join('')}</div><p class="mlab">Everyone</p>`:'')
       +(rows.length?`<div class="cpl">${shown.map(item).join('')}</div>${rows.length>shown.length||CPall?`<button type="button" class="xmore" id="cpmore" aria-expanded="${CPall}">${CPall?'Show fewer':`Show all ${rows.length}`}</button>`:''}<p class="bnote"><b class="dk pos">Green</b> / <b class="dk neg">red</b> = clearly above / below an average ${RN} against ${CPE}, <b class="lowdemo">grey</b> = too few games to be sure. Only matchups with 150+ games. Tap a champion for its build and more.${MINE.length?'':' Star your champions and they show up here first.'}</p>`:`<p class="empty">No matchup against ${CPE} has 150+ games yet.</p>`);}
   $('board').innerHTML=`<div class="cp"><button type="button" class="cpback" data-mode="tiers">← Back to the tier list</button>${CPE?`<div id="cpres">${res}</div>`:`<div class="cph"><h3>Counter pick</h3><p class="cap">Tap the enemy ${RN} laner to see who wins most against them. Most played first.</p></div><input type="search" class="cpq" id="cpq" placeholder="Find the enemy champion" autocomplete="off">${grid}`}</div>`;
@@ -618,7 +623,7 @@ function fromURL(){mode=urlMode();{const uv=urlView();if(uv)[rank,reg]=uv;}const
     if(CUR._meta.part&&!ARCH){ensureFull().then(()=>{if(!CUR._meta.part)fromURL();else render();});return;}
     const want=decodeURIComponent(h).toLowerCase(),r=ROLES.map(([k])=>k).find(k=>(DATA[k]||[]).some(x=>slug(x.c)===want));if(r){role=r;c=champFromHash();}}
   {const vs=new URLSearchParams(location.search).get('vs'),e=vs&&(DATA[role]||[]).find(x=>slug(x.c)===vs);CPE=mode==='counter'&&e?e.c:(mode==='counter'?CPE:'');}
-  pick=c||(PAGE==='champ'&&INIT_CHAMP?INIT_CHAMP:pick);
+  pick=c||(mode==='counter'&&CPE?CPE:PAGE==='champ'&&INIT_CHAMP?INIT_CHAMP:pick);   // a shared counter link shows the enemy's card, like a tap does
   render();}
 // Back and Forward: restore that address's patch first (an archive and the current patch can sit in the same history), then role, champion and layout
 addEventListener('popstate',()=>{if(!$('board'))return;const want=new URLSearchParams(location.search).get('patch')||'';if(want!==(ARCH?ARCH.patch:''))setPatch(want).then(fromURL);else fromURL();});

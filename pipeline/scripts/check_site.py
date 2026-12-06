@@ -86,6 +86,10 @@ with sync_playwright() as p:
     fr = b.new_page(viewport={'width': 1440, 'height': 900}); fr.add_init_script("try{localStorage.setItem('tl-view','d|kr')}catch(e){}")
     fr.goto(B + '/adc/kogmaw/?rank=master&region=euw'); fr.wait_for_timeout(1200)
     if fr.evaluate("(document.getElementById('vwn')||{}).textContent") != 'EUW Master+': problems.append('a shared link does not open its rank and region')
+    # a shared counter link opens like a tap: the enemy's list and the enemy's card (review 6 Dec 2026)
+    fr.goto(B + '/adc/?rank=master&region=euw&show=counter&vs=ezreal'); fr.wait_for_timeout(1500)
+    if fr.evaluate("(document.querySelector('.panel h3')||{}).textContent") != 'Ezreal': problems.append('a shared counter link shows another champion in the side card')
+    if 'not EUW Master+' not in (fr.evaluate("(document.querySelector('.cpds')||{}).textContent") or ''): problems.append('counter results do not say their data differs from the view')
     fr.close(); pg.evaluate("localStorage.removeItem('tl-view')")
     # 3) links, images, ids, names, meta
     links = set()
