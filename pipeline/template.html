@@ -1044,7 +1044,7 @@ details.brow{display:block}
 <ul>
 <li><b>Per dataset:</b> win rate minus that dataset's average for the role, in percentage points.</li>
 <li><b>Sample size:</b> each number is pulled toward zero by how noisy it is. Game counts come from OP.GG's sample totals and U.GG. How hard to pull is fitted from the data for every dataset and role, not guessed.</li>
-<li><b>One-tricks (an estimate):</b> a small penalty under 2% pick rate. The data can't show who played the games, so a low pick rate stands in for "played mostly by mains", whose win rate flatters the champion.</li>
+<li><b>One-tricks (an estimate):</b> a small penalty under 2% pick rate. The data can't show who played the games, so a low pick rate stands in for "played mostly by mains", whose win rate flatters the champion. It is a guess, not a measurement, so the side card also shows each champion's score without it.</li>
 <li><b>Ranks and regions:</b> every list is one rank and one region. Ranks are Emerald+, Diamond+ and Master+, and each counts every game at that rank or higher. All 12 combinations are scored the same way and use the same tier cutoffs.</li>
 <li><b>All regions:</b> every server together at the chosen rank, each at its real share of games. At Emerald+ that is OP.GG's global numbers; at Diamond+ OP.GG, U.GG, Blitz, dpm.lol and League of Graphs (half weight) averaged; at Master+ OP.GG and U.GG. EUW, KR and NA each have their own list too.</li>
 <li><b>One region:</b> that region's OP.GG numbers, pulled toward the all-regions value of the same rank instead of toward zero. A region only moves away from the global value as far as its own games carry it, because regions rarely differ by more than about half a point while a few hundred games swing by two. Tested on 20 Nov against 26.22's region numbers (other games): about 4 to 7 times less error than reading each region on its own, and the ± ranges hold. Early in a patch, and at Master+, the region lists therefore look a lot like the all-regions list.</li>
@@ -1369,6 +1369,7 @@ function renderPanel(){if(!DATA[role])return;
   ${TABS.length>1?`<div class="ptabs" role="tablist" aria-label="${d.c} details">${TABS.map(([k,n])=>`<button type="button" role="tab" data-ptab="${k}" aria-selected="${k===PT}">${n}</button>`).join('')}</div>`:''}
   <div class="ptab" data-pt="ov"${PT==='ov'?'':' hidden'}>
   ${d.note?`<p class="note">${d.note}</p>`:''}
+  ${(()=>{const p=(d.pen||{})[VK()];return p>=.05&&vx&&vx.s!=null?`<p class="cap pnot">Without the one-trick estimate: <b>${fmt(vx.s+p)}</b> (${p.toFixed(1)} comes off for ${sx.pick==null?'a low':'a '+sx.pick.toFixed(1)+'%'} pick rate).</p>`:'';})()}
   ${lim?`<p class="cap">Older patches keep Global Emerald+ only.</p>`:`<p class="cap gcap">Every rank and region <span class="mu">tap one to show that list</span></p>${grid}`}
   ${histHTML(d,tr)||tr}${d.ch&&!ARCH?`<p class="nx ${d.ch[0]}">${CHW[d.ch[0]]||'Changed'} in ${META.patch}: ${d.ch[1]}.${nlink(META.patch,d.c)}</p>`:''}${d.it&&!ARCH?d.it.map(([n,k,t])=>`<p class="nx ${k}">${n}, one of its core items, ${ITW[k]||'changed'} in ${META.patch}: ${t}.${nlink(META.patch,n,1)}</p>`).join(''):''}${d.nx?`<p class="nx ${d.nx}">${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch}: ${d.nxt}.${nlink(NX().patch,d.c)}</p>`:''}
   ${glHTML(d)}

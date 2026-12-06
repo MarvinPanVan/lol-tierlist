@@ -279,6 +279,7 @@ function renderPanel(){if(!DATA[role])return;
   ${TABS.length>1?`<div class="ptabs" role="tablist" aria-label="${d.c} details">${TABS.map(([k,n])=>`<button type="button" role="tab" data-ptab="${k}" aria-selected="${k===PT}">${n}</button>`).join('')}</div>`:''}
   <div class="ptab" data-pt="ov"${PT==='ov'?'':' hidden'}>
   ${d.note?`<p class="note">${d.note}</p>`:''}
+  ${(()=>{const p=(d.pen||{})[VK()];return p>=.05&&vx&&vx.s!=null?`<p class="cap pnot">Without the one-trick estimate: <b>${fmt(vx.s+p)}</b> (${p.toFixed(1)} comes off for ${sx.pick==null?'a low':'a '+sx.pick.toFixed(1)+'%'} pick rate).</p>`:'';})()}
   ${lim?`<p class="cap">Older patches keep Global Emerald+ only.</p>`:`<p class="cap gcap">Every rank and region <span class="mu">tap one to show that list</span></p>${grid}`}
   ${histHTML(d,tr)||tr}${d.ch&&!ARCH?`<p class="nx ${d.ch[0]}">${CHW[d.ch[0]]||'Changed'} in ${META.patch}: ${d.ch[1]}.${nlink(META.patch,d.c)}</p>`:''}${d.it&&!ARCH?d.it.map(([n,k,t])=>`<p class="nx ${k}">${n}, one of its core items, ${ITW[k]||'changed'} in ${META.patch}: ${t}.${nlink(META.patch,n,1)}</p>`).join(''):''}${d.nx?`<p class="nx ${d.nx}">${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch}: ${d.nxt}.${nlink(NX().patch,d.c)}</p>`:''}
   ${glHTML(d)}
