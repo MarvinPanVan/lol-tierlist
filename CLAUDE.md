@@ -84,6 +84,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   times pick / (100 - ban); loads `data/<patch>-counters.json` once someone has stars (20 Nov 2026). Only suggested when
   the drop is at least 1 point after the pull and clear for one of the champions, with the numbers in the sentence;
   otherwise "No clear ban" (6 Dec 2026: Kog'Maw got "ban Jhin" for half a point).
+  When only some starred champions have games against the enemy, the sentence says so ("a problem for 1 of your 2",
+  names whose numbers they are and who has none; model review 6 Dec 2026).
 - Bot lane duos on the panel (ADCs and supports): OP.GG synergies page, the 10 most played partners
   (`data/opgg_synergy.json`), each against the expected win rate = own + (partner's own in its role - 50), shrunk (`duos()`).
 - Panel matchups (`matchups()` in update.py, from `data/opgg_matchups_full.json`): each against the expected win rate =
@@ -248,6 +250,9 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
    - Check after scoring: `python3 pipeline/scripts/verify_views.py` (independent recompute, must print 0 mismatches) and
      that the takes in patch.json still match the Emerald+ list and what they say about Diamond+/Master+.
    - Notes are written by update.py from the numbers. Change the wording rules there, not by hand.
+     Notes never claim "every rank and region" when a view has no games (`no_games()`: "Above average in all 9 views
+     with games. No games in KR."; model review 6 Dec 2026, Nilah). A region with no games can't count for or against S/Z.
+     Rare picks: "often played by mains" (an estimate), never "mostly by mains" as a fact.
      "Sites disagree" only compares sites whose letters follow win rate (method page grade r >= 0.3, `TRUST`); METAsrc and
      the Mobalytics expert list rank by popularity, so their S is no strength claim (20 Nov 2026).
    - Also collect OP.GG EUW, KR and NA Diamond+ and Master+ (`opgg_{euw,kr,na}_{d,m}_{role}.csv`), the previous patch

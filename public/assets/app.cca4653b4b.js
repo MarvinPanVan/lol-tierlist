@@ -151,21 +151,26 @@ function poolBan(mine){
   const rk=R()==='e'?'e':'d',D=CPD[rk],RR=(D&&D.r&&D.r[role])||{},acc={};
   for(const d of mine){const m=rk==='e'?d.mu:(d.mud||d.mu),own=m&&m.o;if(own==null)continue;
     for(const [oi,w10,n,cl] of (RR[d.c]||[])){const o=D.names[oi];if(mine.some(x=>x.c===o))continue;
-      const raw=(100-w10/10)-own;(acc[o]=acc[o]||[]).push([raw*n/(n+400),100-w10/10,raw,n,cl&&raw<0]);}}
+      const raw=(100-w10/10)-own;(acc[o]=acc[o]||[]).push([raw*n/(n+400),100-w10/10,raw,n,cl&&raw<0,d.c]);}}
   // a ban is only suggested when the enemy clearly beats your champions more than their usual opponent does: at least 1
   // point on average after the sample-size pull, and clear for at least one of them (review 6 Dec 2026: Kog'Maw got
   // "ban Jhin" for half a point, only because Jhin is in a fifth of all games). Otherwise the row says there is none.
   const rows=[];
   for(const [o,a] of Object.entries(acc)){const od=(DATA[role]||[]).find(x=>x.c===o);if(!od)continue;const s=stat(od)||{pick:od.pick,ban:od.ban};
     const hurt=-a.reduce((t,[g])=>t+g,0)/mine.length;
-    if(hurt>=1&&a.some(x=>x[4]))rows.push({o,v:hurt*(s.pick||0)/Math.max(5,100-(s.ban||0)),wr:a.reduce((t,x)=>t+x[1],0)/a.length,gap:a.reduce((t,x)=>t+x[2],0)/a.length,n:a.reduce((t,x)=>t+x[3],0),pick:s.pick||0});}
+    if(hurt>=1&&a.some(x=>x[4]))rows.push({o,v:hurt*(s.pick||0)/Math.max(5,100-(s.ban||0)),wr:a.reduce((t,x)=>t+x[1],0)/a.length,gap:a.reduce((t,x)=>t+x[2],0)/a.length,n:a.reduce((t,x)=>t+x[3],0),pick:s.pick||0,who:a.map(x=>x[5])});}
   return rows.sort((a,b)=>b.v-a.v).slice(0,2);
 }
 function poolHTML(mine){
   const best=mine[0],cnt={},one=mine.length===1,pb=poolBan(mine);
   let t=!one?`Best of yours this patch: <b>${best.c}</b> (${tierOf(best)}, ${fmt(SV(best))}).`:'';
   if(pb&&pb.length){const b=pb[0];
-    t+=` Ban suggestion for ${one?best.c:'them'}: <b>${b.o}</b>. ${one?`${best.c} wins`:'They win'} ${b.wr.toFixed(1)}% against ${b.o}${one?'':' on average'}, ${Math.abs(b.gap).toFixed(1)} below ${one?'its':'their'} usual (${kfmt(b.n)} games), and ${b.o} is in ${b.pick.toFixed(0)}% of games.${pb[1]?` Next: <b>${pb[1].o}</b>.`:''}`;}
+    const all=one||b.who.length===mine.length,w1=b.who.length===1,lst=a=>a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+    const rest=mine.filter(m=>!b.who.includes(m.c)).map(m=>m.c),pct=`${b.wr.toFixed(1)}% against ${b.o}${w1?'':' on average'}, ${Math.abs(b.gap).toFixed(1)} below ${w1?'its':'their'} usual (${kfmt(b.n)} games)`;
+    // when only some of the starred champions have games against that enemy, the sentence says whose numbers they are (review 6 Dec 2026)
+    t+=all?` Ban suggestion for ${one?best.c:'them'}: <b>${b.o}</b>. ${one?`${best.c} wins`:'They win'} ${b.wr.toFixed(1)}% against ${b.o}${one?'':' on average'}, ${Math.abs(b.gap).toFixed(1)} below ${one?'its':'their'} usual (${kfmt(b.n)} games), and ${b.o} is in ${b.pick.toFixed(0)}% of games.`
+      :` Ban suggestion: <b>${b.o}</b>, a problem for ${b.who.length} of your ${mine.length}. ${lst(b.who)} ${w1?'wins':'win'} ${pct}; ${rest.length>2?`your other ${rest.length} have`:`${lst(rest)} ${rest.length===1?'has':'have'}`} no games against ${b.o} in this data. ${b.o} is in ${b.pick.toFixed(0)}% of games.`;
+    if(pb[1])t+=` Next: <b>${pb[1].o}</b>.`;}
   else if(pb)t+=` No clear ban for ${one?best.c:'them'}: no enemy in this data clearly beats ${one?'it':'them'} more than usual.`;
   else{
     for(const d of mine)for(const [c] of ctrs(d).cs)if(!mine.some(m=>m.c===c))cnt[c]=(cnt[c]||0)+1;
