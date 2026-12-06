@@ -89,6 +89,10 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
 - Panel matchups (`matchups()` in update.py, from `data/opgg_matchups_full.json`): each against the expected win rate =
   own - (opponent's own - 50), because measured on 26.22 a matchup's gap moves about one for one with the opponent's general
   strength (slope -0.95 to -1.03 in every role). Rows show actual and expected. The counter finder stays raw on purpose.
+- Review of 6 Dec 2026 (third AI review), fixed: Counter pick heading on phones (title row, explanation full width), light-mode
+  champion page date line over art, Build core items cut with "...", method grades on phones (OP.GG match under each name,
+  long bar labels inside the bar). Not done on purpose: quieter rows without boxes, gold only for selection, toolbar in
+  rows, neutral chart dots, one big homepage card on phones (restyling on principle, partly the look rejected on 21 Nov).
 - Method page check: `backtest.cover` = % of unchanged champions whose value lands inside last patch's ± range (about 85-90%
   is healthy; far below means the ± is too narrow).
 - Patch notes pages: `/patch/<patch>/` for every patch in `patch.json` `notes`, `/patch/` = the newest live one. Built by
@@ -120,6 +124,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   Strongest picks (every Z and S, grouped under one Z and one S letter, each chip = portrait, name, role, score), Best bans across roles (per champion: score x pick summed over its roles
   with a positive score, divided by 100 - ban of its most-picked role), Popular but losing, Moved most and Changing next
   patch (deduplicated, first six with a "Show all" button). Role pages show the same cards for their role only (`renderSide` does both).
+  Role page head (Marvin, 6 Dec 2026, he preferred the homepage's head): title, the four points, and the role's top three
+  (Z, then S, filled with A; `role_top3()` in build.py) as the same art cards as the homepage, Emerald+ all regions.
   Layouts: Tiers, Table and Chart (pick rate vs score; the nav link "Pick vs win" opens it). On desktop champion page
   headers hide the note and share button, because the card next to the list shows them.
   `/` always opens like a first visit (the logo leads there); `/#adc` opens ADC, `/#xayah` finds Xayah's role. Champion pages: `/mid/ahri/` for every listed champion (static header with art,
