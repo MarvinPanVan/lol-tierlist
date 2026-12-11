@@ -13,6 +13,13 @@ B = json.loads(txt); wrote = []
 def dump(name, obj):
     json.dump(obj, open(os.path.join(DATA, name), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); wrote.append(name)
 
+if B.get('stats') and B.get('samples'):   # a region can't have more games than Global at the same rank. OP.GG answers a patch it has no
+    # data for yet with the previous patch's numbers (11 Dec 2026: EUW and NA for 16.24 were 16.23's, 8.6M samples against Global's
+    # 297k), so this stops the import before anything is written. Wait a day and read the stats again.
+    smp = B['samples']; bad = [f'{reg} {rk}: {smp[f"opgg_{reg}_{rk}"]:,} vs Global {smp[f"opgg_global_{rk}"]:,}'
+                               for rk in 'edm' for reg in ('euw', 'kr', 'na') if f'opgg_{reg}_{rk}' in smp and f'opgg_global_{rk}' in smp
+                               and smp[f'opgg_{reg}_{rk}'] > smp[f'opgg_global_{rk}']]
+    if bad: sys.exit('OP.GG sample counts make no sense (a region above Global, probably last patch\'s data): ' + '; '.join(bad) + '. Nothing written.')
 if B.get('stats'):   # tier list pages -> CSV per dataset and role, plus OP.GG's sample totals
     for key, rows in B['stats'].items():
         tot_pick = sum(float(r[2]) for r in rows); avg = sum(float(r[1]) * float(r[2]) for r in rows) / tot_pick if tot_pick else 0

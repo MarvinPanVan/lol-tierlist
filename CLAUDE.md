@@ -204,6 +204,10 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
    `pipeline/collect/sites_collect.js` (paste into a tab on the site, call `TLS.ugg/blitz/dpm/log`, one save each; the
    file header lists the URLs and traps), then `python3 pipeline/collect/import_sites.py <folder> 16.xx` on a folder that
    holds only the new files (an old log-metasrc.json there would overwrite League of Graphs with old numbers).
+   Lesson from 11 Dec 2026: on day 2 of 26.24 OP.GG had no 16.24 data for EUW and NA and silently served 16.23's numbers for
+   `patch=16.24` (same samples, same win rates), and Global had only 297k samples (26.23 day 2: 4.0M). import_bundle.py now
+   stops when a region has more samples than Global at the same rank. Before a full read, check that each region's 16.xx
+   samples differ from its 16.(xx-1) ones; if OP.GG is behind, wait a day (the other sites can be read the same day or kept).
    Lessons from 27 Nov 2026: (1) a page may start only ONE download by itself; a second one from the same site (stats in
    the morning, the long run later) is silently blocked and Marvin sees no save window. Both scripts therefore also put
    a gold "SAVE TIER LIST FILE" button on the page: front the tab (tabs_select), find the button, left_click it with the
