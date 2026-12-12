@@ -180,6 +180,10 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   Numbers copied exactly, text in our own short words. `changes` and `item_changes` must list the same names, kinds and
   short lines as `notes[patch]` (build.py stops with an error if not). Only Summoner's Rift, the client, ranked, map and
   new skins; never ARAM, Arena, Classic or other modes.
+- Next patch live before its numbers (26.24, 12 Dec 2026: OP.GG froze on day 1): `notes[next]` can be status live while
+  `patch` stays the old one. Then `META.nlive` holds it, `NXLIVE()` in the page script turns every "coming"/"preview" label into
+  "changed in 26.24, not counted yet" (tags, side card, recap, homepage card, legend), the homepage line says the list is still
+  the old patch, and the new patch's notes page adds `patch.json` `data_note`. Remove `data_note` when the real update lands.
 - `pipeline/data/samples.json` : OP.GG "Total analyzed samples" per dataset. It counts 10 per match, so
   games for a champion = pick% / 100 x samples / 10 (checked against U.GG game counts, they match).
 - `pipeline/data/prev/` : last patch's OP.GG Global Emerald+, Diamond+ and Master+ files (starting point for unchanged

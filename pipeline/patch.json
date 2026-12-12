@@ -1276,10 +1276,10 @@
    ]
   },
   "26.24": {
-   "status": "preview",
+   "status": "live",
    "live": "9 Dec 2026",
-   "url": "https://www.strafe.com/news/read/lol-patch-26-24-preview-akshan-buffs-ivern-build-changes-and-kai-sa-ap-nerfs/",
-   "src": "Riot Phroxzon's preview of 26.24 (2 Dec), numbers as listed on strafe.com and draftcoach.gg",
+   "url": "https://www.leagueoflegends.com/en-gb/news/game-updates/league-of-legends-patch-26-24-notes",
+   "src": "Riot's patch 26.24 notes, 8 Dec 2026",
    "champs": [
     {
      "c": "Akshan",
@@ -1366,7 +1366,8 @@
      "ab": {
       "E": "Lightning Rush",
       "R": "Slicing Maelstrom"
-     }
+     },
+     "why": "Riot sees him as weak; both his AP and his attack speed builds get help."
     },
     {
      "c": "Neeko",
@@ -1433,7 +1434,8 @@
        "stats",
        "+"
       ]
-     ]
+     ],
+     "why": "Stronger fights after he jumps in, without touching his ultimate cooldown."
     },
     {
      "c": "Rumble",
@@ -1443,8 +1445,8 @@
       [
        "R",
        "Damage per 0.25 seconds",
-       "(+10% AP)",
-       "(+12% AP)",
+       "30 / 50 / 70 (+10% AP)",
+       "30 / 50 / 70 (+12% AP)",
        "ratio",
        "+"
       ],
@@ -1459,7 +1461,8 @@
      ],
      "ab": {
       "R": "The Equalizer"
-     }
+     },
+     "why": "He is a pro play staple but weak elsewhere, so his ultimate gets more of its power from AP to even that out."
     },
     {
      "c": "Ryze",
@@ -1486,7 +1489,8 @@
      "ab": {
       "Q": "Overload",
       "E": "Spell Flux"
-     }
+     },
+     "why": "More damage late in the game."
     },
     {
      "c": "Vayne",
@@ -1504,7 +1508,8 @@
      ],
      "ab": {
       "Q": "Tumble"
-     }
+     },
+     "why": "She did poorly at Worlds, so Riot feels safe buffing her Q."
     },
     {
      "c": "Ziggs",
@@ -1530,7 +1535,8 @@
      ],
      "ab": {
       "W": "Satchel Charge"
-     }
+     },
+     "why": "Moves some of his power toward mid lane."
     },
     {
      "c": "Briar",
@@ -1565,7 +1571,8 @@
      "ab": {
       "Q": "Head Rush",
       "E": "Chilling Scream"
-     }
+     },
+     "why": "She has been a strong jungler, so two of her damage sources go down."
     },
     {
      "c": "Darius",
@@ -1591,7 +1598,8 @@
      ],
      "ab": {
       "P": "Hemorrhage"
-     }
+     },
+     "why": "Takes back some of the power he got from a stronger Q cooldown a few patches ago."
     },
     {
      "c": "Ekko",
@@ -1614,7 +1622,8 @@
        "stats",
        "-"
       ]
-     ]
+     ],
+     "why": "His win rate and ban rate in mid went up, so small cuts to his base stats."
     },
     {
      "c": "Kai'Sa",
@@ -1664,7 +1673,8 @@
        "stats",
        "-"
       ]
-     ]
+     ],
+     "why": "She was tankier than other tanks, so less base armor."
     },
     {
      "c": "Shaco",
@@ -1699,7 +1709,8 @@
      "ab": {
       "W": "Jack In The Box",
       "E": "Two-Shiv Poison"
-     }
+     },
+     "why": "AP Shaco loses damage, AD Shaco gets some back."
     },
     {
      "c": "Wukong",
@@ -1726,7 +1737,8 @@
      "ab": {
       "W": "Warrior Trickster",
       "R": "Cyclone"
-     }
+     },
+     "why": "He could take over too many teamfights."
     },
     {
      "c": "Xayah",
@@ -1741,7 +1753,8 @@
        "stats",
        "-"
       ]
-     ]
+     ],
+     "why": "Her pick and ban rate went up."
     },
     {
      "c": "Ivern",
@@ -1796,12 +1809,46 @@
        "base",
        "+"
       ]
-     ]
+     ],
+     "why": "Meant to make it worth building again."
     }
    ],
-   "other": [],
-   "none": "",
-   "skins": []
+   "other": [
+    [
+     "Ranked",
+     "The 2026 ranked season ends on 6 Jan 2027 at 23:59 server time, the last day of this patch. Ranked queues are off from then until the 2027 season starts; Riot gives no start date yet."
+    ],
+    [
+     "Ranked borders",
+     "Loading screen borders show your 2026 finish or your current rank in that queue, whichever is higher. Normal game lobbies show your best 2026 finish or your highest current rank."
+    ],
+    [
+     "Chat",
+     "New accounts now start with chat visible to everyone (party, team and all) instead of party only."
+    ],
+    [
+     "Mac",
+     "From January the game needs macOS 13 or newer (was 12)."
+    ]
+   ],
+   "none": "No rune, summoner spell or map changes.",
+   "skins": [
+    "Santa Yorick",
+    "Snow Day Volibear",
+    "Victorious Riven",
+    "Winter Wonder Nami"
+   ],
+   "chromas": [
+    "Immortal Journey Soraka",
+    "Divine Sword Irelia",
+    "Sacred Sword Janna",
+    "Santa Yorick",
+    "Snow Day Volibear",
+    "Soaring Sword Fiora",
+    "Victorious Riven",
+    "Winter Wonder Nami"
+   ]
   }
- }
+ },
+ "data_note": "OP.GG has had no new 26.24 numbers since the patch's first day (EUW and NA none at all), so the tier list still shows 26.23. It switches to 26.24 as soon as OP.GG catches up."
 }
