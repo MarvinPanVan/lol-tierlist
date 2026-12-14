@@ -1067,7 +1067,7 @@ details.brow{display:block}
 <li><b>Your champion pool.</b> A one-trick on a B-tier pick beats a first-timer on a Z.</li>
 <li><b>Draft.</b> Matchups and builds show what happens on average, not what your team needs. Mage bots and Kog'Maw need the right support.</li>
 <li><b>Chinese servers.</b> Tencent's data lives in its apps and is not public.</li>
-<li><b>Anything after 26.23.</b> Patch 26.24 comes on 9 Dec. Its preview is on the patch notes page, but there are no ranked games for it yet.</li> <li><b>Small samples at the top.</b> Everything was read again on 27 Nov, nine days after 26.23 went live: about 1.7 million Emerald+ games, but only about 30,000 Master+ games in NA. The ± ranges show how sure each number is.</li>
+<li><b>Anything after 26.23.</b> Patch 26.24 came out on 9 Dec and its notes are on the patch notes page. OP.GG has had no new 26.24 numbers since the patch's first day (EUW and NA none at all), so the list still shows 26.23 until it catches up.</li> <li><b>Small samples at the top.</b> Everything was read again on 27 Nov, nine days after 26.23 went live: about 1.7 million Emerald+ games, but only about 30,000 Master+ games in NA. The ± ranges show how sure each number is.</li>
 <li><b>Game counts for Blitz and League of Graphs.</b> They don't show them, so OP.GG Diamond+ counts stand in.</li>
 <li><b>How good the players are on the champion.</b> That would need per-player data from the Riot API.</li>
 </ul>
@@ -1104,7 +1104,9 @@ const TIERS=[['Z','Outlier'],['S',''],['A',''],['B',''],['C',''],['D','']];
 let RX=false;   // the off-role row (R) shows its strongest four until opened
 const RKS=[['e','Emerald+'],['d','Diamond+'],['m','Master+']],RGS=[['all','All'],['euw','EUW'],['kr','KR'],['na','NA']];
 const RN=Object.fromEntries(RKS),GN={all:'All regions',euw:'EUW',kr:'KR',na:'NA'};
-const META=CUR._meta;let ARCH=null;const PP=()=>(ARCH&&ARCH.prev_patch)||META.prev_patch;const NX=()=>(ARCH?ARCH.next:META.next)||{patch:'',date:'',roles:{}};   // the patch an archived list compares with
+const META=CUR._meta;let ARCH=null;const PP=()=>(ARCH&&ARCH.prev_patch)||META.prev_patch;const NX=()=>(ARCH?ARCH.next:META.next)||{patch:'',date:'',roles:{}};
+// the next patch can already be live while the list still shows the last one (26.24 on 12 Dec 2026: OP.GG had no numbers): then nothing says "coming"
+const NXLIVE=()=>!ARCH&&(META.nlive||[]).includes(NX().patch);   // the patch an archived list compares with
 // header links and 'Who beats X?' switch the list in place; only scroll when the list is not on screen at all (Marvin, 20 Nov 2026: the jump looked goofy)
 const toBoard=()=>{const r=$('board-sec').getBoundingClientRect();if(r.top>innerHeight-60||r.bottom<60)$('board-sec').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});};
 const DOC=PAGE==="method"||PAGE==="patch";
@@ -1291,9 +1293,9 @@ function recapHTML(mine){
   // the next patch, while it is a preview
   const NP=NX().patch;
   if(NP&&(META.notes||{})[NP]){const nx=mine.filter(d=>d.nx||NL(NP,d.c)||d.nxi);
-    const s=nx.map(d=>{const bits=[];if(d.nx)bits.push(`${kw(d.nx)}: ${d.nxt}`);else if(NL(NP,d.c))bits.push('changed, see the preview');if(d.nxi)bits.push(...d.nxi.map(([n,k,tx])=>`core item ${n} ${ITW[k]||'changed'} (${tx})`));return `<b>${d.c}</b> ${bits.join('; ')}`;});
+    const s=nx.map(d=>{const bits=[];if(d.nx)bits.push(`${kw(d.nx)}: ${d.nxt}`);else if(NL(NP,d.c))bits.push(NXLIVE()?'changed, see the notes':'changed, see the preview');if(d.nxi)bits.push(...d.nxi.map(([n,k,tx])=>`core item ${n} ${ITW[k]||'changed'} (${tx})`));return `<b>${d.c}</b> ${bits.join('; ')}`;});
     const rest=mine.filter(d=>!nx.includes(d)).map(d=>d.c);
-    out.push(`<b>Coming in ${NP}</b> (preview, no ranked games yet): ${s.length?s.join('. ')+'.':''}${rest.length?`${s.length?' ':''}No listed change for ${join(rest)}.`:''} <a class="nxa" href="${SITE}patch/${NP}/">All numbers</a>`);}
+    out.push(`${NXLIVE()?`<b>Changed in ${NP}</b> (live since ${NX().date}; no ${NP} numbers here yet)`:`<b>Coming in ${NP}</b> (preview, no ranked games yet)`}: ${s.length?s.join('. ')+'.':''}${rest.length?`${s.length?' ':''}No listed change for ${join(rest)}.`:''} <a class="nxa" href="${SITE}patch/${NP}/">All numbers</a>`);}
   return `<p class="mi rcp">${out.join('<br>')}</p>`;
 }
 function sinceVisit(){
@@ -1373,7 +1375,7 @@ function renderPanel(){if(!DATA[role])return;
   ${d.note?`<p class="note">${d.note}</p>`:''}
   ${(()=>{const p=(d.pen||{})[VK()];return p>=.05&&vx&&vx.s!=null?`<p class="cap pnot">Without the one-trick estimate: <b>${fmt(vx.s+p)}</b> (${p.toFixed(1)} comes off for ${sx.pick==null?'a low':'a '+sx.pick.toFixed(1)+'%'} pick rate).</p>`:'';})()}
   ${lim?`<p class="cap">Older patches keep Global Emerald+ only.</p>`:`<p class="cap gcap">Every rank and region <span class="mu">tap one to show that list</span></p>${grid}`}
-  ${histHTML(d,tr)||tr}${d.ch&&!ARCH?`<p class="nx ${d.ch[0]}">${CHW[d.ch[0]]||'Changed'} in ${META.patch}: ${d.ch[1]}.${nlink(META.patch,d.c)}</p>`:''}${d.it&&!ARCH?d.it.map(([n,k,t])=>`<p class="nx ${k}">${n}, one of its core items, ${ITW[k]||'changed'} in ${META.patch}: ${t}.${nlink(META.patch,n,1)}</p>`).join(''):''}${d.nx?`<p class="nx ${d.nx}">${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch}: ${d.nxt}.${nlink(NX().patch,d.c)}</p>`:''}
+  ${histHTML(d,tr)||tr}${d.ch&&!ARCH?`<p class="nx ${d.ch[0]}">${CHW[d.ch[0]]||'Changed'} in ${META.patch}: ${d.ch[1]}.${nlink(META.patch,d.c)}</p>`:''}${d.it&&!ARCH?d.it.map(([n,k,t])=>`<p class="nx ${k}">${n}, one of its core items, ${ITW[k]||'changed'} in ${META.patch}: ${t}.${nlink(META.patch,n,1)}</p>`).join(''):''}${d.nx?`<p class="nx ${d.nx}">${d.nx==='buff'?'Buff':'Nerf'} ${NXLIVE()?`in ${NX().patch} (live since ${NX().date}; the numbers here are still ${META.patch})`:`coming in ${NX().patch}`}: ${d.nxt}.${nlink(NX().patch,d.c)}</p>`:''}
   ${glHTML(d)}
   ${sites?`<div class="sites"><span class="sl">Other sites' letters</span>${sites}</div>`:''}</div>
   ${BD?`<div class="ptab" data-pt="bd"${PT==='bd'?'':' hidden'}>${BD}</div>`:''}
@@ -1422,9 +1424,9 @@ const CHW={buff:'Buffed',nerf:'Nerfed'};
 const BDG={buff:'<path d="M5 1.5 9 8H1z"/>',nerf:'<path d="M1 2h8L5 8.5z"/>',trap:'<path d="M4 1h2l-.3 5.2H4.3zM4.1 7.3h1.8V9H4.1z"/>'};
 const badge=(k,t,lab)=>`<span class="bdg ${k}" title="${t}"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG[k]}</svg><span class="sr">${lab}</span></span>`;
 // next-patch change and "trap" sit as small marks on the portrait corner, so names stay on one line
-const nxTag=(d,cl='')=>`<span class="nxp ${d.nx}${cl}" title="${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch} (${NX().date})${d.nxt?': '+d.nxt:''}"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG[d.nx]}</svg>${NX().patch}<span class="sr"> ${d.nx} coming</span></span>`;
+const nxTag=(d,cl='')=>`<span class="nxp ${d.nx}${cl}" title="${d.nx==='buff'?'Buff':'Nerf'} ${NXLIVE()?`in ${NX().patch} (live since ${NX().date}, not in these ${META.patch} numbers yet)`:`coming in ${NX().patch} (${NX().date})`}${d.nxt?': '+d.nxt:''}"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG[d.nx]}</svg>${NX().patch}<span class="sr"> ${d.nx} coming</span></span>`;
 const badges=d=>(d.nx&&NX().patch?nxTag(d):'')+(isTrap(d)?badge('trap','Popular but losing: in 5%+ of games and still below the role average','popular but losing'):'');
-const nxFlag=d=>`<span class="flag ${d.nx}" title="${d.nx==='buff'?'Buff':'Nerf'} coming in ${NX().patch} (${NX().date})${d.nxt?': '+d.nxt:''}">${d.nx} soon</span>`;
+const nxFlag=d=>`<span class="flag ${d.nx}" title="${d.nx==='buff'?'Buff':'Nerf'} ${NXLIVE()?`in ${NX().patch} (live since ${NX().date}, not in these numbers yet)`:`coming in ${NX().patch} (${NX().date})`}${d.nxt?': '+d.nxt:''}">${d.nx} ${NXLIVE()?NX().patch:'soon'}</span>`;
 // links to the patch notes page when it has the champion or item
 const nlink=(p,c,item)=>((META.notes||{})[p]||[]).includes(c)?` <a class="nxa" href="${SITE}patch/${p}/${item?'i-':''}${slug(c)}/">All numbers</a>`:'';   // the change's own page: its address is the link to share
 const chLine=d=>d.ch?`${CHW[d.ch[0]]||'Changed'}: ${d.ch[1]}`:'';
@@ -1591,7 +1593,8 @@ function renderSide(){if(!DATA[role])return;
     const inner=`${icon}<span class="in"><b>${c}</b><small>${ALL&&one?RNm[r]+': ':''}${t}</small></span><span class="pill ${kd==='buff'?'pos':'neg'}">${kd}</span>`;
     return `<li${i>=NXL?' class="xtra"':''}>${one?`<button type="button" class="irow" ${ALL?`data-jr="${r}" data-jc="${names[0]}"`:`data-c="${names[0]}"`}>${inner}</button>`:`<div class="irow">${inner}</div>`}</li>`;}).join('');
   const nb=$('nxmore');nb.dataset.n=nx.length;nb.hidden=nx.length<=NXL;nb.textContent=$('next').classList.contains('all')?'Show fewer':`Show all ${nx.length}`;
-  $('nextcap').innerHTML=`Patch ${META.next.patch} on ${META.next.date}, from the ${(META.notes||{})[META.next.patch]?`<a href="${SITE}patch/${META.next.patch}/">patch preview</a>`:'patch preview'}.`;
+  $('nextcap').innerHTML=NXLIVE()?`Live since ${META.next.date}, from the <a href="${SITE}patch/${META.next.patch}/">patch notes</a>. Not in these ${META.patch} numbers yet.`:`Patch ${META.next.patch} on ${META.next.date}, from the ${(META.notes||{})[META.next.patch]?`<a href="${SITE}patch/${META.next.patch}/">patch preview</a>`:'patch preview'}.`;
+  if(NXLIVE())$('nexth').textContent=`Changed in ${META.next.patch}`;
   $('nextc').hidden=!!ARCH||!nx.length;
 }
 // chart layout: pick rate (x, log) against score (y) for the chosen rank and region
@@ -1790,7 +1793,7 @@ renderGrade();
 }else{
 new ResizeObserver(()=>{if(mode==='chart')drawMap();}).observe($('board'));
 addEventListener('resize',fitStrip);if(document.fonts)document.fonts.ready.then(fitStrip);
-function setLegend(){$('legend').innerHTML=`<span class="k" title="Few games, so the score could be off"><b class="lowsc">Grey score</b> = few games</span><span class="k" title="The score clearly moved since ${PP()}"><b class="tri up">↑</b><b class="tri dn">↓</b> = moved since ${PP()}</span>${NX().patch&&Object.values(NX().roles||{}).some(a=>a&&a.length)?`<span class="k" title="Buff or nerf coming in ${NX().patch} (${NX().date})"><span class="nxp buff"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG.buff}</svg>${NX().patch}</span> = buff or nerf on ${NX().date}</span>`:''}<span class="k" title="Picked a lot, still losing"><span class="bdg trap"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG.trap}</svg></span> = popular but losing</span>`;}setLegend();
+function setLegend(){$('legend').innerHTML=`<span class="k" title="Few games, so the score could be off"><b class="lowsc">Grey score</b> = few games</span><span class="k" title="The score clearly moved since ${PP()}"><b class="tri up">↑</b><b class="tri dn">↓</b> = moved since ${PP()}</span>${NX().patch&&Object.values(NX().roles||{}).some(a=>a&&a.length)?`<span class="k" title="${NXLIVE()?`Buff or nerf in ${NX().patch}, live since ${NX().date}; not in these numbers yet`:`Buff or nerf coming in ${NX().patch} (${NX().date})`}"><span class="nxp buff"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG.buff}</svg>${NX().patch}</span> = ${NXLIVE()?`changed in ${NX().patch}, not counted yet`:`buff or nerf on ${NX().date}`}</span>`:''}<span class="k" title="Picked a lot, still losing"><span class="bdg trap"><svg viewBox="0 0 10 10" aria-hidden="true">${BDG.trap}</svg></span> = popular but losing</span>`;}setLegend();
 {const bd=$('board');if(bd)new ResizeObserver(()=>document.documentElement.style.setProperty('--bh',Math.max(bd.offsetHeight,400)+'px')).observe(bd);}
 {const bar=$('bar'),setH=()=>document.documentElement.style.setProperty('--barh',(getComputedStyle(bar).position==='sticky'?bar.offsetHeight:0)+'px');new ResizeObserver(()=>{setH();fitTable();$('q').placeholder=$('q').clientWidth<190?'Search':'Find a champion';}).observe(bar);setH();addEventListener('resize',fitTable);}
 role=INIT_ROLE;

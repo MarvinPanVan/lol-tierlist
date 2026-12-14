@@ -55,7 +55,8 @@ def _item_ids():   # item name -> Data Dragon id (OP.GG's build ids win), for it
     return ids
 _IIDS = _item_ids()
 META_SLIM['nitems'] = {x['c']: _IIDS.get(x['c']) for n in NOTES.values() for x in n.get('items', [])}   # items: icon, not a portrait
-META_SLIM['notes'] = {p: [x['c'] for x in n['champs'] + n.get('items', [])] for p, n in NOTES.items()}   # the panel links to /patch/<p>/#<champion>
+META_SLIM['notes'] = {p: [x['c'] for x in n['champs'] + n.get('items', [])] for p, n in NOTES.items()}
+META_SLIM['nlive'] = [p for p, n in NOTES.items() if n['status'] == 'live']   # a next patch can be live before its numbers are in (26.24, 12 Dec 2026)   # the panel links to /patch/<p>/#<champion>
 # names and Riot's own short descriptions for the build card, only for the ids the builds use: items {id: name},
 # summoner spells {id: [name, description]}, runes {id: [name, description]}; from Data Dragon (saved by the icons workflow)
 def _lookup():
@@ -161,6 +162,8 @@ def head_home(root):
     pl = f'<a href="{root}patch/{PATCH}/">Patch {PATCH}</a>' if PATCH in NOTES else f'Patch {PATCH}'
     nl = (f'<a href="{root}patch/{nx["patch"]}/">Next patch on {E(nx.get("date", ""))}</a>' if nx.get('patch') in NOTES else f'Next patch on {E(nx.get("date", ""))}') if nx else ''
     nl = (f'<a class="dlnx" href="{root}patch/{nx["patch"]}/">Patch {nx["patch"]} on {E(nx.get("date", ""))}: see what changes</a>' if nx.get('patch') in NOTES else f'<span class="dlnx">Next patch on {E(nx.get("date", ""))}</span>') if nx else ''
+    if nx.get('patch') in NOTES and NOTES[nx['patch']]['status'] == 'live':   # live, but its numbers aren't in yet
+        nl = f'<a class="dlnx" href="{root}patch/{nx["patch"]}/">Patch {nx["patch"]} came out on {E(nx.get("date", ""))}: see what changed</a><span class="dlwait">The list below is still {PATCH}: OP.GG has no {nx["patch"]} numbers yet.</span>'
     when = f'<span>Updated {E(UPD)}</span>{nl}'
     return (f'<header class="band head home"><div class="wrap"><div class="hero2"><div class="htxt"><p class="dl">{when}</p>'
             f'<h1>{E(P.get("headline", ""))}</h1><p class="lede">{P.get("lede", "")}</p></div><div class="leads">{lc}</div></div></div></header>')
@@ -418,6 +421,7 @@ def tldr(p, n):
     for k, t in n.get('other', []): out.append(f'{k}: {t.split(". ")[0].rstrip(".")}.')
     if n.get('skins'): out.append(f'{_count(len(n["skins"]), "new skin", "new skins")}' + (f' and {_count(len(n.get("chromas", [])), "chroma", "chromas")}' if n.get('chromas') else '') + '.')
     if not live: out.append(f'This is the preview. Numbers can still change before the patch goes live on {n["live"]}.')
+    elif p != PATCH and P.get('data_note'): out.append(P['data_note'] + ' The tier chips on this page are 26.23 numbers, from before these changes.'.replace('26.23', PATCH))
     return out
 PILL = {'buff': 'pos', 'nerf': 'neg'}
 GROUPS = [('buff', 'Buffs'), ('nerf', 'Nerfs'), ('adjust', 'Adjusted')]
