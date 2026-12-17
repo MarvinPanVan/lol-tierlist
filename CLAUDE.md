@@ -208,6 +208,17 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
    `pipeline/collect/sites_collect.js` (paste into a tab on the site, call `TLS.ugg/blitz/dpm/log`, one save each; the
    file header lists the URLs and traps), then `python3 pipeline/collect/import_sites.py <folder> 16.xx` on a folder that
    holds only the new files (an old log-metasrc.json there would overwrite League of Graphs with old numbers).
+   Lesson from 11 Dec 2026: on day 2 of 26.24 OP.GG had no 16.24 data for EUW and NA and silently served 16.23's numbers for
+   `patch=16.24` (same samples, same win rates), and Global had only 297k samples (26.23 day 2: 4.0M). import_bundle.py now
+   stops when a region has more samples than Global at the same rank. Before a full read, check that each region's 16.xx
+   samples differ from its 16.(xx-1) ones; if OP.GG is behind, wait a day (the other sites can be read the same day or kept).
+   Lessons from 17 Dec 2026: OP.GG updated 26.24 once (14 Dec, day 5, 8.85M Global E+ samples) and then froze again, so 26.24
+   went live on that day-5 read plus the other four sites read on 17 Dec. A save window does not appear while a site's cookie
+   banner is open (op.gg, Blitz, dpm.lol): close the banner first (reject optional cookies; Marvin accepted op.gg's himself).
+   The auto-download after a run often shows nothing: click the gold button and tell Marvin to save. U.GG added a "Lane WR"
+   column (the reader now finds columns by header name) and Blitz hides off-screen rows from innerText (now textContent).
+   The script files are loaded into a page from raw.githubusercontent.com at a pinned commit (eval), not pasted.
+   `patch.json` `stale_sites` (e.g. Mobalytics experts, Lolalytics) hides letters from sites not read again this patch.
    Lessons from 27 Nov 2026: (1) a page may start only ONE download by itself; a second one from the same site (stats in
    the morning, the long run later) is silently blocked and Marvin sees no save window. Both scripts therefore also put
    a gold "SAVE TIER LIST FILE" button on the page: front the tab (tabs_select), find the button, left_click it with the
@@ -355,9 +366,8 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
    patch's games, so day 5 roughly doubles them and cuts the noise by about a third. Only `TLC.run('16.xx', ['stats'])`
    (about 2 minutes, one save click), import, update.py, texts (lede day count and games, `updated`), build, check, push.
    Matchups, builds and the other sites stay from the first read.
-   Reminders are scheduled in Marvin's Claude session. 26.24 (live 9 Dec; 26.23 ran three weeks, so no preview until
-   after 24 Nov): 2 Dec preview check (repeats on 5 Dec if not out), 11 Dec full update, 14 Dec stats refresh, 17 Dec
-   refresh. The 26.23 day-8 refresh ran on 27 Nov (26 Nov's try failed, PC offline). After each day-8 refresh, schedule
+   Reminders are scheduled in Marvin's Claude session. 26.24 went live on the site on 17 Dec (OP.GG frozen, see above);
+   no day-8 refresh for 26.24. The 26.23 day-8 refresh ran on 27 Nov (26 Nov's try failed, PC offline). After each day-8 refresh, schedule
    the next patch's three reminders.
 
 ## Riot API collector (prototype, development key)

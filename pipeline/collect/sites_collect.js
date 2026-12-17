@@ -52,12 +52,16 @@ const pc = s => (s || '').replace('%', '').trim();
 async function ugg(patch) {   // slug;role;tier;win;pick;ban;games
   const rk = /master_plus/.test(location.search) ? 'm' : /diamond_plus/.test(location.search) ? 'd' : null;
   if (!rk) throw new Error('open the page with ?rank=diamond_plus or ?rank=master_plus');
+  // columns by header name: U.GG added "Lane WR" in 26.24 (17 Dec 2026), which shifted fixed positions and read 0 rows
+  const H = [...document.querySelectorAll('.rt-th')].map(x => x.innerText.trim().toLowerCase());
+  const col = n => H.indexOf(n), iT = col('tier'), iW = col('win rate'), iP = col('pick rate'), iB = col('ban rate'), iG = col('matches');
+  if ([iT, iW, iP, iB, iG].some(i => i < 0)) throw new Error('U.GG headers changed: ' + H.join(' | '));
   const rows = new Map();
   await sweep(() => document.querySelectorAll('.rt-tr-group').forEach(g => {
     const a = g.querySelector('a[href*="/lol/champions/"]'), img = g.querySelector('.role img'); if (!a || !img) return;
     const slug = a.getAttribute('href').split('/')[3], c = [...g.querySelectorAll('.rt-td')].map(x => x.innerText.trim());
-    if (!/^\d/.test(c[4] || '') || !/\d/.test(c[8] || '')) return;
-    rows.set(img.alt + '|' + slug, [slug, img.alt, c[3], pc(c[4]), pc(c[5]), pc(c[6]), c[8].replace(/,/g, '')].join(';'));
+    if (!/^\d/.test(c[iW] || '') || !/\d/.test(c[iG] || '')) return;
+    rows.set(img.alt + '|' + slug, [slug, img.alt, c[iT], pc(c[iW]), pc(c[iP]), pc(c[iB]), c[iG].replace(/,/g, '')].join(';'));
   }), 300);
   const by = {}; for (const [k, v] of rows) { const r = k.split('|')[0]; (by[`${rk}|${r}`] = by[`${rk}|${r}`] || []).push(v); }
   const store = JSON.parse(sessionStorage.getItem('tls-ugg') || '{}');
@@ -77,7 +81,7 @@ async function blitz(patch) {   // lines "S=Name/role/win Name/role/win ..."
     const t = ((sec.firstElementChild && sec.firstElementChild.querySelector('img') || {}).alt || '').replace(/\s*Tier$/i, '').trim();
     if (!t) return;
     sec.querySelectorAll('a[href*="/lol/champions/"]').forEach(a => {
-      const m = a.getAttribute('href').match(/\/lol\/champions\/([^/]+)\/build\/([a-z]+)/), w = (a.innerText.match(/([\d.]+)%/) || [])[1];
+      const m = a.getAttribute('href').match(/\/lol\/champions\/([^/]+)\/build\/([a-z]+)/), w = (a.textContent.match(/([\d.]+)%/) || [])[1];   // textContent: rows off screen have empty innerText (17 Dec 2026: 158 of 216)
       if (!m || !w) return; (out[t] = out[t] || []).push(`${m[1]}/${m[2]}/${w}`); n++;
     });
   });
