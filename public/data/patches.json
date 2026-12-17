@@ -1,6 +1,11 @@
 {
-"current": "26.23",
+"current": "26.24",
 "patches": [
+{
+"patch": "26.24",
+"kind": "full",
+"label": "Full data"
+},
 {
 "patch": "26.23",
 "kind": "full",

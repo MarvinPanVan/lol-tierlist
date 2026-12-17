@@ -442,9 +442,11 @@ for role in ROLES:
         mt = None
         for t, cs in MOBA.get(role, {}).items():
             if c in cs: mt = t
-        sites['Mobalytics experts'] = mt
+        # a site not read again this patch (patch.json stale_sites) shows no letter, so an old patch's letter never sits next to this patch's numbers
+        STALE = set(P.get('stale_sites', []))
+        sites['Mobalytics experts'] = None if 'Mobalytics experts' in STALE else mt
         e['sites'] = sites
-        e['ll'] = lolal.loc[c, 'tier'] if lolal is not None and c in lolal.index else None
+        e['ll'] = None if 'Lolalytics' in STALE else (lolal.loc[c, 'tier'] if lolal is not None and c in lolal.index else None)
         e['ctr'] = CTR['e'].get(role, {}).get(c); e['ctr_d'] = CTR['d'].get(role, {}).get(c)
         e['mu'] = matchups('e', role, c); e['mud'] = matchups('d', role, c)
         e['bd'] = build(role, c)

@@ -28,94 +28,94 @@
   "roles": {}
  },
  "game_version": "16.24",
- "updated": "27 Nov 2026",
- "headline": "Kog'Maw, Annie and Ekko lead patch 26.23",
- "lede": "<b>36 of the 65</b> most-picked champions (5% or more of their role's games) win less than half of them. Read nine days into the patch, <b>about 1.7 million Emerald+ games</b> on OP.GG plus four more stat sites at Diamond+, corrected for small samples and one-tricks.",
+ "updated": "17 Dec 2026",
+ "headline": "Sion, Kog'Maw and Annie lead patch 26.24",
+ "lede": "<b>38 of the 66</b> most-picked champions (5% or more of their role's games) win less than half of them. OP.GG stopped updating 26.24 five days in, so this is <b>about 885,000 Emerald+ games</b> on OP.GG plus four more stat sites at Diamond+ read on 17 Dec, corrected for small samples and one-tricks.",
  "takes": {
   "top": [
    [
     "Best",
-    "Singed is the only outlier (Z), at +1.9. Kayle has the same score but is weaker in Korea, so she stays S. Kled dropped to A."
+    "No outlier. Kayle leads at +1.7, then Singed (+1.5), Malphite (+1.4) and Kled (+1.3), all S."
    ],
    [
     "Higher ranks",
-    "No top laner is an outlier in Diamond+ or Master+. S picks: Singed, Darius, Camille and Kayle in Diamond+, Fiora, Gangplank, Camille and Urgot in Master+."
+    "Kayle is the outlier (Z) in Diamond+ at +2.0. Master+ has none: Camille, Quinn, Singed and Fiora are S."
    ],
    [
     "This patch",
-    "K'Sante got buffed and gained the most since last patch, but at −3.0 he still loses more than any common top laner."
+    "Darius got nerfed and dropped the most, from 50.9% to 49.8% wins, now C. Vayne top gained the most after her buff but is still D."
    ],
    [
     "Popular but losing",
-    "Jayce and Yone."
+    "Jayce (−2.2) and Yone (−1.0)."
    ]
   ],
   "jungle": [
    [
     "Best",
-    "Lillia, Zyra and Rek'Sai at +1.9 and Wukong at +1.8, all S. No outlier in Emerald+."
+    "Sion is the outlier at +4.7, far ahead of anyone else. Zyra (+1.9), Rek'Sai and Rammus (+1.8) are S."
    ],
    [
     "Higher ranks",
-    "Zyra leads Diamond+. In Master+, Zyra, Rek'Sai and Nidalee are outliers."
+    "Sion and Zyra are outliers in Diamond+. In Master+ it is Nidalee, Sion, Rek'Sai and Zyra, with Ivern S at +2.7."
    ],
    [
     "This patch",
-    "Master Yi dropped the most after his nerf."
+    "Nocturne gained the most after his buff, from 48.9% to 50.3% wins. Briar dropped the most after her nerf, from 51.5% to 50.0%."
    ],
    [
     "Popular but losing",
-    "Lee Sin (13% of games) and Qiyana."
+    "Lee Sin (13% of games), Graves and Sylas."
    ]
   ],
   "mid": [
    [
     "Best",
-    "Annie (+2.4) and Ekko (+2.3) are the outliers, the only role with two. Vex is just behind at +2.0."
+    "Annie is the outlier at +2.6. Vex (+2.0) is the only S, with Ekko just behind at +1.9."
    ],
    [
     "Higher ranks",
-    "Annie is the outlier in Diamond+ and Master+ too, at +2.7 in Master+."
+    "Annie is the outlier in Diamond+ and Master+ too. Riven is S in both, but in under 1.5% of games."
    ],
    [
     "This patch",
-    "Most changes hit mid. Mel, Galio and Annie gained the most, LeBlanc and Syndra dropped."
+    "Ryze got buffed and gained the most, from 46.9% to 49.1% wins, but is still C. Akshan got buffed too and dropped from 50.3% to 48.9% while his pick rate almost doubled."
    ],
    [
     "Popular but losing",
-    "Viktor, Akali and Syndra, each in about 8% of games."
+    "Ezreal mid (5% of games) is by far the worst at −6.3. Then Sylas and Syndra."
    ]
   ],
   "adc": [
    [
     "Best",
-    "Kog'Maw is the outlier at every rank, at +2.7 in Emerald+. Nilah is the only other S, but in under 1% of games."
+    "Kog'Maw is the outlier at +2.7. Nilah is the only other S, in about 1% of games."
    ],
    [
     "Higher ranks",
-    "Yasuo is S in Diamond+ and Master+."
+    "Kog'Maw is the outlier in Diamond+ too. Master+ has none: Hwei (+2.9) and Vel'Koz (+2.6) top the main list there, ahead of Kog'Maw."
    ],
    [
     "This patch",
-    "Ezreal got buffed and went from 15% to 19% pick."
+    "Kai'Sa got nerfed and dropped the most, from 49.7% to 48.6% wins and from 22% to 18% pick. Vayne got buffed and went from 3.7% to 5.4% pick."
    ],
    [
     "Popular but losing",
-    "Ezreal still has the worst score of any popular ADC (−3.0)."
+    "Ezreal (−2.9, 16% of games), Caitlyn and Kai'Sa."
    ]
   ],
   "support": [
    [
     "Best",
-    "No outlier. Taric, Rell, Zilean and Sona are S, with Braum and Leona right behind, so pick what fits your bot laner."
+    "No outlier. Taric leads at +2.1, then Rell, Zilean, Braum, Galio and Sona, all S."
    ],
    [
     "Higher ranks",
-    "Rell leads Diamond+ and Master+."
+    "Rell is the outlier in Diamond+ and Master+."
    ],
    [
     "This patch",
-    "Bard is still in D after his Q buff."
+    "Leona got nerfed and dropped from 51.6% to 51.0% wins, still A. Neeko gained after her buff but is still C."
    ],
    [
     "Popular but losing",
@@ -1764,5 +1764,8 @@
    ]
   }
  },
- "data_note": "OP.GG has had no new 26.24 numbers since the patch's first day (EUW and NA none at all), so the tier list still shows 26.23. It switches to 26.24 as soon as OP.GG catches up."
+ "stale_sites": [
+  "Mobalytics experts",
+  "Lolalytics"
+ ]
 }
