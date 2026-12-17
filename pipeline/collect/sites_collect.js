@@ -81,7 +81,7 @@ async function blitz(patch) {   // lines "S=Name/role/win Name/role/win ..."
     const t = ((sec.firstElementChild && sec.firstElementChild.querySelector('img') || {}).alt || '').replace(/\s*Tier$/i, '').trim();
     if (!t) return;
     sec.querySelectorAll('a[href*="/lol/champions/"]').forEach(a => {
-      const m = a.getAttribute('href').match(/\/lol\/champions\/([^/]+)\/build\/([a-z]+)/), w = (a.innerText.match(/([\d.]+)%/) || [])[1];
+      const m = a.getAttribute('href').match(/\/lol\/champions\/([^/]+)\/build\/([a-z]+)/), w = (a.textContent.match(/([\d.]+)%/) || [])[1];   // textContent: rows off screen have empty innerText (17 Dec 2026: 158 of 216)
       if (!m || !w) return; (out[t] = out[t] || []).push(`${m[1]}/${m[2]}/${w}`); n++;
     });
   });
