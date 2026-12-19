@@ -903,3 +903,17 @@ details.brow{display:block}
 .chip:not(.big){column-gap:6px;padding-right:6px}.chip:not(.big) .pic{width:24px;height:24px}
 .chip:not(.big) .nm{font-size:12.5px;letter-spacing:-.015em}.chip:not(.big) .sc{font-size:11px}
 .chip:not(.big) .nmt.l1{font-size:11.5px}.chip:not(.big) .nmt.l2{font-size:10.75px}}
+
+/* motion (find-animation-opportunities, 20 Dec 2026). Press feedback: pressed things shrink a little, 0.16s.
+   Transition lists repeat each element's earlier transitions, because a new transition line replaces the old one. */
+.chip:not(.big):active,.xchip:active,button.irow:active,.seg button:active,.ptabs button:active,.ropen:active,.star:active,.ext:active{transform:scale(.97)}
+.chip.big:active{transform:scale(.99)}
+.seg button{transition:background .18s var(--ease),color .18s,box-shadow .18s,transform .16s var(--ease)}
+.xchip{transition:border-color .15s,transform .16s var(--ease)}
+button.irow{transition:background .15s,transform .16s var(--ease)}
+.star,.ext{transition:background .15s,border-color .15s,color .15s,transform .16s var(--ease)}
+.ptabs button,.ropen{transition:transform .16s var(--ease)}
+/* hover lift and zoom only with a mouse: on phones a tap left the homepage art cards lifted */
+@media not ((hover:hover) and (pointer:fine)){.lead:hover{transform:none}.lead:hover::before{transform:none}}
+/* search: opened with "/" it appears at once; results never animate (typed, many times a visit) */
+#bar .search input.kb{transition:none}.res{animation:none}
