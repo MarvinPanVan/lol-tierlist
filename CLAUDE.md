@@ -51,6 +51,12 @@ Every push to `main` goes live by itself within about a minute. Nothing for Marv
   (auto-fit, min 400px, so at most two per line; a lone or last odd card fills the line; review 21 Nov 2026).
   Change it there, not with new overrides elsewhere. The Chart layout is never remembered between visits (only Tiers and
   Table are), and the header "Tier list" link switches back from the chart.
+- Polish of 20 Dec 2026 (Unslop and Emil Kowalski's animation skills, Marvin approved): headline h1 weight 700, tracking -.025em;
+  long champion names shrink (`.nmt.l1/.l2`) only when they really overflow (`fitNames()`, measured), not by letter count;
+  press feedback scale(.97) on chips/buttons/tabs (.99 on big cards); "Show all" fades newly shown entries in (`reveal()`, 200 ms, 30 ms stagger);
+  the star pops when set; homepage art-card hover lift/zoom only with a mouse; search opened with "/" appears instantly, results never animate.
+  Left alone on purpose: side card, tabs, layout switches and charts stay instant (read often, data). Patch notes top box stays side by side
+  (one row of numbers above the points was tried and looked worse).
 - `pipeline/tiers.json` : the data for the current patch. Source of truth for what the site shows.
 - `pipeline/assets/mark.svg` : the logo (tier-row icon), used for favicon, brand mark and og.png.
 - `pipeline/build.py` : `python3 pipeline/build.py` builds every page from template + tiers.json: `public/index.html`,
